@@ -3,204 +3,82 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Reflektor vs Refraktor — Pengamatan Benda Langit</title>
+<title>Refraktor vs Reflektor</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap');
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --void: #07071a;
-    --deep: #0f0f2e;
-    --panel: #12122a;
-    --border: #2a2a5a;
-    --star: #e8d5a3;
-    --dim: #8888bb;
-    --refrac-blue: #7ec8e3;
-    --refrac-fringe: rgba(255, 80, 80, 0.55);
-    --refrac-fringe2: rgba(80, 80, 255, 0.45);
-    --reflec-purple: #c4a0ff;
-    --green: #4ade80;
-    --amber: #fbbf24;
-  }
-
-  body {
-    background: var(--void);
-    color: var(--star);
-    font-family: 'Space Grotesk', sans-serif;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  /* ── STARFIELD ── */
-  #starfield {
-    position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  }
-
-  /* ── LAYOUT ── */
-  .wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 4rem; }
-
-  /* ── HEADER ── */
-  header { text-align: center; padding: 3rem 0 2rem; }
-  .eyebrow {
-    font-family: 'Space Mono', monospace;
-    font-size: .7rem; letter-spacing: .25em;
-    color: var(--green); text-transform: uppercase; margin-bottom: .8rem;
-  }
-  h1 {
-    font-size: clamp(1.6rem, 4vw, 2.8rem);
-    font-weight: 700; line-height: 1.15;
-    background: linear-gradient(135deg, #fff 30%, var(--reflec-purple));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  .subtitle { color: var(--dim); font-size: .95rem; margin-top: .75rem; line-height: 1.6; }
-
-  /* ── OBJECT SELECTOR ── */
-  .obj-selector { display: flex; justify-content: center; gap: .6rem; margin: 2rem 0 2.5rem; flex-wrap: wrap; }
-  .obj-btn {
-    font-family: 'Space Mono', monospace; font-size: .75rem;
-    padding: .45rem 1.1rem; border-radius: 2rem;
-    border: 1px solid var(--border); background: var(--panel);
-    color: var(--dim); cursor: pointer; transition: all .25s;
-    letter-spacing: .08em;
-  }
-  .obj-btn:hover { border-color: var(--reflec-purple); color: var(--star); }
-  .obj-btn.active {
-    background: var(--reflec-purple); border-color: var(--reflec-purple);
-    color: #0a0818; font-weight: 700;
-  }
-
-  /* ── MAIN ARENA ── */
-  .arena {
-    display: grid; grid-template-columns: 1fr 60px 1fr;
-    gap: 0; align-items: start;
-  }
-
-  /* ── EYEPIECE ── */
-  .eyepiece-wrap { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
-  .scope-label {
-    font-family: 'Space Mono', monospace; font-size: .7rem;
-    letter-spacing: .18em; text-transform: uppercase; padding: .3rem .9rem;
-    border-radius: 1rem; border: 1px solid;
-  }
-  .scope-label.ref { border-color: var(--refrac-blue); color: var(--refrac-blue); }
-  .scope-label.refl { border-color: var(--reflec-purple); color: var(--reflec-purple); }
-
-  .eyepiece {
-    position: relative; width: 280px; height: 280px;
-    border-radius: 50%; overflow: hidden;
-    border: 3px solid var(--border);
-    box-shadow: 0 0 0 8px #0c0c22, 0 0 60px rgba(100,80,200,.2);
-    background: #000;
-    cursor: default;
-  }
-  .eyepiece canvas { position: absolute; inset: 0; border-radius: 50%; }
-
-  /* vignette ring */
-  .eyepiece::after {
-    content: '';
-    position: absolute; inset: 0; border-radius: 50%;
-    background: radial-gradient(circle at 50% 50%, transparent 60%, rgba(0,0,0,.85) 100%);
-    pointer-events: none; z-index: 10;
-  }
-
-  /* ── DIVIDER ── */
-  .vs-col {
-    display: flex; flex-direction: column; align-items: center;
-    justify-content: center; padding-top: 5rem; gap: .5rem;
-  }
-  .vs-line { width: 1px; height: 80px; background: linear-gradient(to bottom, transparent, var(--border), transparent); }
-  .vs-badge {
-    font-family: 'Space Mono', monospace; font-size: .65rem;
-    font-weight: 700; letter-spacing: .1em; color: var(--dim);
-    border: 1px solid var(--border); border-radius: .3rem;
-    padding: .2rem .45rem;
-  }
-
-  /* ── INFO CARDS ── */
-  .info-card {
-    margin-top: 1.5rem; background: var(--panel);
-    border: 1px solid var(--border); border-radius: .8rem;
-    padding: 1.1rem 1.3rem; width: 280px;
-  }
-  .info-card h3 { font-size: .75rem; font-family: 'Space Mono', monospace; letter-spacing: .1em; margin-bottom: .8rem; }
-  .info-card h3.ref { color: var(--refrac-blue); }
-  .info-card h3.refl { color: var(--reflec-purple); }
-  .trait { display: flex; justify-content: space-between; align-items: center; margin-bottom: .55rem; font-size: .78rem; }
-  .trait-label { color: var(--dim); }
-  .stars { color: var(--amber); font-size: .7rem; letter-spacing: 2px; }
-  .badge {
-    font-size: .62rem; font-family: 'Space Mono', monospace;
-    padding: .15rem .45rem; border-radius: .25rem;
-  }
-  .badge.good { background: rgba(74,222,128,.15); color: var(--green); }
-  .badge.bad  { background: rgba(255,80,80,.12);  color: #ff8080; }
-  .badge.mid  { background: rgba(251,191,36,.12); color: var(--amber); }
-
-  .divider-h { height: 1px; background: var(--border); margin: .7rem 0; }
-
-  .fun-fact { font-size: .72rem; color: var(--dim); line-height: 1.5; margin-top: .5rem; font-style: italic; }
-
-  /* ── BOTTOM SECTION ── */
-  .bottom-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;
-    margin-top: 3rem;
-  }
-  .spec-card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: .8rem; padding: 1.2rem 1.4rem;
-  }
-  .spec-card h2 { font-size: .8rem; font-family: 'Space Mono', monospace; letter-spacing: .12em; margin-bottom: 1rem; }
-  .spec-card h2.ref { color: var(--refrac-blue); }
-  .spec-card h2.refl { color: var(--reflec-purple); }
-  .spec-row { display: flex; align-items: flex-start; gap: .7rem; margin-bottom: .7rem; }
-  .spec-icon { font-size: 1rem; flex-shrink: 0; margin-top: .05rem; }
-  .spec-text { font-size: .78rem; line-height: 1.55; }
-  .spec-text strong { color: var(--star); font-weight: 600; }
-  .spec-text span { color: var(--dim); }
-
-  /* ── VERDICT ── */
-  .verdict {
-    margin-top: 1.5rem; background: linear-gradient(135deg, #1a0e2e, #0e1a2a);
-    border: 1px solid #3a2a5a; border-radius: .8rem;
-    padding: 1.4rem 1.6rem;
-  }
-  .verdict-title { font-family: 'Space Mono', monospace; font-size: .7rem; letter-spacing: .18em; color: var(--green); margin-bottom: .9rem; }
-  .verdict-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  .verdict-col h4 { font-size: .78rem; margin-bottom: .5rem; }
-  .verdict-col h4.ref { color: var(--refrac-blue); }
-  .verdict-col h4.refl { color: var(--reflec-purple); }
-  .verdict-col ul { list-style: none; }
-  .verdict-col li { font-size: .74rem; color: var(--dim); line-height: 1.6; padding-left: 1rem; position: relative; }
-  .verdict-col li::before { content: '→'; position: absolute; left: 0; color: var(--green); }
-
-  /* ── RESPONSIVE ── */
-  @media (max-width: 680px) {
-    .arena { grid-template-columns: 1fr; gap: 2rem; }
-    .vs-col { flex-direction: row; padding-top: 0; }
-    .vs-line { width: 80px; height: 1px; }
-    .eyepiece { width: 240px; height: 240px; }
-    .eyepiece-wrap, .info-card { width: 100%; align-items: center; }
-    .info-card { width: 100%; max-width: 300px; }
-    .bottom-grid { grid-template-columns: 1fr; }
-    .verdict-grid { grid-template-columns: 1fr; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    * { animation-duration: 0s !important; transition-duration: 0s !important; }
-  }
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#07071a;color:#e8d5a3;font-family:'Space Grotesk',sans-serif;min-height:100vh;overflow-x:hidden}
+#starfield{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 1.5rem 4rem}
+header{text-align:center;padding:3rem 0 2rem}
+.eyebrow{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.25em;color:#4ade80;text-transform:uppercase;margin-bottom:.8rem}
+h1{font-size:clamp(1.6rem,4vw,2.8rem);font-weight:700;line-height:1.15;background:linear-gradient(135deg,#fff 30%,#c4a0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{color:#8888bb;font-size:.95rem;margin-top:.75rem;line-height:1.6}
+.obj-selector{display:flex;justify-content:center;gap:.6rem;margin:2rem 0 2.5rem;flex-wrap:wrap}
+.obj-btn{font-family:'Space Mono',monospace;font-size:.75rem;padding:.45rem 1.1rem;border-radius:2rem;border:1px solid #2a2a5a;background:#12122a;color:#8888bb;cursor:pointer;transition:all .25s;letter-spacing:.08em}
+.obj-btn:hover{border-color:#c4a0ff;color:#e8d5a3}
+.obj-btn.active{background:#c4a0ff;border-color:#c4a0ff;color:#0a0818;font-weight:700}
+.arena{display:grid;grid-template-columns:1fr 60px 1fr;gap:0;align-items:start}
+.eyepiece-wrap{display:flex;flex-direction:column;align-items:center;gap:1.2rem}
+.scope-label{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;padding:.3rem .9rem;border-radius:1rem;border:1px solid}
+.scope-label.ref{border-color:#7ec8e3;color:#7ec8e3}
+.scope-label.refl{border-color:#c4a0ff;color:#c4a0ff}
+.eyepiece{position:relative;width:260px;height:260px;border-radius:50%;border:3px solid #2a2a5a;box-shadow:0 0 0 8px #0c0c22,0 0 60px rgba(100,80,200,.2);background:#000;overflow:hidden}
+.eyepiece canvas{position:absolute;top:0;left:0;width:260px;height:260px}
+.vs-col{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:5rem;gap:.5rem}
+.vs-line{width:1px;height:80px;background:linear-gradient(to bottom,transparent,#2a2a5a,transparent)}
+.vs-badge{font-family:'Space Mono',monospace;font-size:.65rem;font-weight:700;letter-spacing:.1em;color:#8888bb;border:1px solid #2a2a5a;border-radius:.3rem;padding:.2rem .45rem}
+.info-card{margin-top:1.5rem;background:#12122a;border:1px solid #2a2a5a;border-radius:.8rem;padding:1.1rem 1.3rem;width:260px}
+.info-card h3{font-size:.75rem;font-family:'Space Mono',monospace;letter-spacing:.1em;margin-bottom:.8rem}
+.info-card h3.ref{color:#7ec8e3}
+.info-card h3.refl{color:#c4a0ff}
+.trait{display:flex;justify-content:space-between;align-items:center;margin-bottom:.55rem;font-size:.78rem}
+.trait-label{color:#8888bb}
+.stars{color:#fbbf24;font-size:.7rem;letter-spacing:2px}
+.badge{font-size:.62rem;font-family:'Space Mono',monospace;padding:.15rem .45rem;border-radius:.25rem}
+.badge.good{background:rgba(74,222,128,.15);color:#4ade80}
+.badge.bad{background:rgba(255,80,80,.12);color:#ff8080}
+.badge.mid{background:rgba(251,191,36,.12);color:#fbbf24}
+.divider-h{height:1px;background:#2a2a5a;margin:.7rem 0}
+.fun-fact{font-size:.72rem;color:#8888bb;line-height:1.5;margin-top:.5rem;font-style:italic}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:3rem}
+.spec-card{background:#12122a;border:1px solid #2a2a5a;border-radius:.8rem;padding:1.2rem 1.4rem}
+.spec-card h2{font-size:.8rem;font-family:'Space Mono',monospace;letter-spacing:.12em;margin-bottom:1rem}
+.spec-card h2.ref{color:#7ec8e3}
+.spec-card h2.refl{color:#c4a0ff}
+.spec-row{display:flex;align-items:flex-start;gap:.7rem;margin-bottom:.7rem}
+.spec-icon{font-size:1rem;flex-shrink:0;margin-top:.05rem}
+.spec-text{font-size:.78rem;line-height:1.55}
+.spec-text strong{color:#e8d5a3;font-weight:600}
+.spec-text span{color:#8888bb}
+.verdict{margin-top:1.5rem;background:linear-gradient(135deg,#1a0e2e,#0e1a2a);border:1px solid #3a2a5a;border-radius:.8rem;padding:1.4rem 1.6rem}
+.verdict-title{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.18em;color:#4ade80;margin-bottom:.9rem}
+.verdict-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.verdict-col h4{font-size:.78rem;margin-bottom:.5rem}
+.verdict-col h4.ref{color:#7ec8e3}
+.verdict-col h4.refl{color:#c4a0ff}
+.verdict-col ul{list-style:none}
+.verdict-col li{font-size:.74rem;color:#8888bb;line-height:1.6;padding-left:1rem;position:relative}
+.verdict-col li::before{content:'→';position:absolute;left:0;color:#4ade80}
+@media(max-width:680px){
+  .arena{grid-template-columns:1fr;gap:2rem}
+  .vs-col{flex-direction:row;padding-top:0}
+  .vs-line{width:80px;height:1px}
+  .eyepiece{width:220px;height:220px}
+  .eyepiece canvas{width:220px;height:220px}
+  .info-card{width:220px}
+  .bottom-grid{grid-template-columns:1fr}
+  .verdict-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-
 <canvas id="starfield"></canvas>
-
 <div class="wrap">
   <header>
     <div class="eyebrow">☆ Panduan Visual Teleskop ☆</div>
     <h1>Refraktor vs Reflektor<br>— Apa yang Kamu Lihat?</h1>
-    <p class="subtitle">Animasi simulasi eyepiece: bagaimana setiap jenis teleskop<br>menampilkan objek langit secara berbeda.</p>
+    <p class="subtitle">Simulasi eyepiece: bagaimana setiap jenis teleskop menampilkan objek langit secara berbeda.</p>
   </header>
 
   <div class="obj-selector">
@@ -212,63 +90,37 @@
   </div>
 
   <div class="arena">
-    <!-- REFRAKTOR -->
     <div class="eyepiece-wrap">
       <div class="scope-label ref">◉ REFRAKTOR</div>
-      <div class="eyepiece">
-        <canvas id="canvasRefrac" width="280" height="280"></canvas>
-      </div>
-      <div class="info-card" id="infoRefrac">
-        <h3 class="ref">// REFRAKTOR — SATURNUS</h3>
-        <div class="trait"><span class="trait-label">Kontras</span><span class="stars">★★★★☆</span></div>
-        <div class="trait"><span class="trait-label">Aberasi Kromatik</span><span class="badge bad">tinggi</span></div>
-        <div class="trait"><span class="trait-label">Ketajaman</span><span class="badge good">baik</span></div>
-        <div class="trait"><span class="trait-label">Planet</span><span class="badge good">ideal</span></div>
-        <div class="divider-h"></div>
-        <div class="fun-fact" id="factRefrac">Refraktor menghasilkan gambar Saturnus yang tajam, tapi perhatikan lingkaran warna ungu/merah di tepi cincin — efek chromatic aberration dari lensa.</div>
-      </div>
+      <div class="eyepiece"><canvas id="cvR" width="260" height="260"></canvas></div>
+      <div class="info-card" id="infoR"></div>
     </div>
-
-    <!-- VS -->
     <div class="vs-col">
       <div class="vs-line"></div>
       <div class="vs-badge">VS</div>
       <div class="vs-line"></div>
     </div>
-
-    <!-- REFLEKTOR -->
     <div class="eyepiece-wrap">
       <div class="scope-label refl">◎ REFLEKTOR</div>
-      <div class="eyepiece">
-        <canvas id="canvasReflec" width="280" height="280"></canvas>
-      </div>
-      <div class="info-card" id="infoReflec">
-        <h3 class="refl">// REFLEKTOR — SATURNUS</h3>
-        <div class="trait"><span class="trait-label">Kontras</span><span class="stars">★★★☆☆</span></div>
-        <div class="trait"><span class="trait-label">Aberasi Kromatik</span><span class="badge good">nihil</span></div>
-        <div class="trait"><span class="trait-label">Ketajaman</span><span class="badge mid">sedikit soft</span></div>
-        <div class="trait"><span class="trait-label">Deep Sky</span><span class="badge good">ideal</span></div>
-        <div class="divider-h"></div>
-        <div class="fun-fact" id="factReflec">Reflektor tidak punya aberasi kromatik, tapi ada diffraction spike dari secondary mirror — garis silang kecil pada sumber cahaya terang. Kontras agak lebih rendah untuk planet.</div>
-      </div>
+      <div class="eyepiece"><canvas id="cvL" width="260" height="260"></canvas></div>
+      <div class="info-card" id="infoL"></div>
     </div>
   </div>
 
-  <!-- BOTTOM INFO -->
   <div class="bottom-grid">
     <div class="spec-card">
       <h2 class="ref">// TELESKOP REFRAKTOR</h2>
-      <div class="spec-row"><div class="spec-icon">🔭</div><div class="spec-text"><strong>Prinsip kerja</strong><span>: Menggunakan lensa objektif untuk membiaskan (refrakt) cahaya ke titik fokus.</span></div></div>
-      <div class="spec-row"><div class="spec-icon">🪐</div><div class="spec-text"><strong>Terbaik untuk</strong><span>: Planet (Saturnus, Jupiter, Mars), Bulan, bintang ganda.</span></div></div>
-      <div class="spec-row"><div class="spec-icon">🌈</div><div class="spec-text"><strong>Kelemahan utama</strong><span>: Chromatic aberration — panjang gelombang berbeda punya fokus berbeda, menghasilkan lingkaran warna palsu di tepi objek.</span></div></div>
-      <div class="spec-row"><div class="spec-icon">💰</div><div class="spec-text"><strong>Harga</strong><span>: Mahal untuk aperture besar. Lebih mudah dirawat karena sistem tertutup.</span></div></div>
+      <div class="spec-row"><div class="spec-icon">🔭</div><div class="spec-text"><strong>Prinsip kerja</strong><span>: Lensa objektif membiaskan cahaya ke titik fokus.</span></div></div>
+      <div class="spec-row"><div class="spec-icon">🪐</div><div class="spec-text"><strong>Terbaik untuk</strong><span>: Planet, Bulan, bintang ganda — objek kontras tinggi.</span></div></div>
+      <div class="spec-row"><div class="spec-icon">🌈</div><div class="spec-text"><strong>Kelemahan</strong><span>: Chromatic aberration — panjang gelombang beda fokusnya beda, muncul lingkaran warna palsu di tepi objek.</span></div></div>
+      <div class="spec-row"><div class="spec-icon">💰</div><div class="spec-text"><strong>Harga</strong><span>: Mahal untuk aperture besar. Perawatan mudah, sistem tertutup.</span></div></div>
     </div>
     <div class="spec-card">
       <h2 class="refl">// TELESKOP REFLEKTOR</h2>
-      <div class="spec-row"><div class="spec-icon">🪞</div><div class="spec-text"><strong>Prinsip kerja</strong><span>: Menggunakan cermin parabolik (primary mirror) untuk memantulkan cahaya ke cermin sekunder lalu ke eyepiece.</span></div></div>
-      <div class="spec-row"><div class="spec-icon">🌌</div><div class="spec-text"><strong>Terbaik untuk</strong><span>: Nebula, galaksi, gugus bintang — objek redup yang butuh aperture besar dan light-gathering power tinggi.</span></div></div>
-      <div class="spec-row"><div class="spec-icon">✦</div><div class="spec-text"><strong>Kelemahan utama</strong><span>: Diffraction spike dari secondary mirror support. Perlu kolimasi rutin agar cermin tetap sejajar.</span></div></div>
-      <div class="spec-row"><div class="spec-icon">💰</div><div class="spec-text"><strong>Harga</strong><span>: Lebih murah untuk aperture besar. Aperture lebih besar = lebih banyak cahaya terkumpul.</span></div></div>
+      <div class="spec-row"><div class="spec-icon">🪞</div><div class="spec-text"><strong>Prinsip kerja</strong><span>: Cermin parabolik memantulkan cahaya ke cermin sekunder lalu eyepiece.</span></div></div>
+      <div class="spec-row"><div class="spec-icon">🌌</div><div class="spec-text"><strong>Terbaik untuk</strong><span>: Nebula, galaksi, gugus bintang — deep sky objects yang redup.</span></div></div>
+      <div class="spec-row"><div class="spec-icon">✦</div><div class="spec-text"><strong>Kelemahan</strong><span>: Diffraction spike dari penyangga secondary mirror. Perlu kolimasi rutin.</span></div></div>
+      <div class="spec-row"><div class="spec-icon">💰</div><div class="spec-text"><strong>Harga</strong><span>: Murah untuk aperture besar = lebih banyak cahaya terkumpul.</span></div></div>
     </div>
   </div>
 
@@ -278,8 +130,8 @@
       <div class="verdict-col">
         <h4 class="ref">Pilih Refraktor jika…</h4>
         <ul>
-          <li>Sering amati planet & Bulan</li>
-          <li>Ingin gambar tajam & kontras tinggi</li>
+          <li>Sering amati planet &amp; Bulan</li>
+          <li>Mau gambar tajam &amp; kontras tinggi</li>
           <li>Tidak mau repot kolimasi</li>
           <li>Budget untuk aperture kecil–menengah</li>
         </ul>
@@ -288,9 +140,9 @@
         <h4 class="refl">Pilih Reflektor jika…</h4>
         <ul>
           <li>Tertarik nebula, galaksi, deep sky</li>
-          <li>Butuh aperture besar dengan harga terjangkau</li>
-          <li>Tidak masalah melakukan kolimasi</li>
-          <li>Ingin light-gathering power maksimal</li>
+          <li>Butuh aperture besar harga terjangkau</li>
+          <li>Tidak masalah lakukan kolimasi</li>
+          <li>Mau light-gathering power maksimal</li>
         </ul>
       </div>
     </div>
@@ -298,504 +150,332 @@
 </div>
 
 <script>
-// ── STARFIELD ──────────────────────────────────────────────────────
-const sf = document.getElementById('starfield');
-sf.width = window.innerWidth; sf.height = window.innerHeight;
-const ctx_sf = sf.getContext('2d');
-const stars = Array.from({length: 280}, () => ({
-  x: Math.random()*sf.width, y: Math.random()*sf.height,
-  r: Math.random()*1.3, o: Math.random(), s: Math.random()*.004+.001
-}));
-function drawStars(){
-  ctx_sf.clearRect(0,0,sf.width,sf.height);
-  stars.forEach(s => {
-    s.o += s.s; if(s.o>1||s.o<0) s.s*=-1;
-    ctx_sf.beginPath(); ctx_sf.arc(s.x,s.y,s.r,0,Math.PI*2);
-    ctx_sf.fillStyle = `rgba(220,210,180,${s.o})`; ctx_sf.fill();
-  });
-  requestAnimationFrame(drawStars);
+// ── STARFIELD ──────────────────────────────────────────────
+const sfCanvas = document.getElementById('starfield');
+sfCanvas.width = window.innerWidth;
+sfCanvas.height = window.innerHeight;
+const sfCtx = sfCanvas.getContext('2d');
+const sfStars = [];
+for(let i=0;i<250;i++) sfStars.push({x:Math.random()*sfCanvas.width,y:Math.random()*sfCanvas.height,r:Math.random()*1.2+0.2,o:Math.random(),s:(Math.random()*.005+.001)*(Math.random()<.5?1:-1)});
+function animStars(){
+  sfCtx.clearRect(0,0,sfCanvas.width,sfCanvas.height);
+  sfStars.forEach(s=>{s.o+=s.s;if(s.o>1||s.o<0)s.s*=-1;sfCtx.beginPath();sfCtx.arc(s.x,s.y,s.r,0,Math.PI*2);sfCtx.fillStyle='rgba(220,210,180,'+s.o+')';sfCtx.fill();});
+  requestAnimationFrame(animStars);
 }
-drawStars();
-window.addEventListener('resize',()=>{ sf.width=window.innerWidth; sf.height=window.innerHeight; });
+animStars();
 
-// ── CANVAS REFS ────────────────────────────────────────────────────
-const CR = document.getElementById('canvasRefrac');
-const CL = document.getElementById('canvasReflec');
-const ctxR = CR.getContext('2d');
-const ctxL = CL.getContext('2d');
-const W = 280, H = 280, cx = W/2, cy = H/2;
+// ── CANVAS SETUP ──────────────────────────────────────────
+const cvR = document.getElementById('cvR');
+const cvL = document.getElementById('cvL');
+const ctxR = cvR.getContext('2d');
+const ctxL = cvL.getContext('2d');
+const SZ = 260;
+const CX = SZ/2, CY = SZ/2;
+let tick = 0;
+let curObj = 'saturn';
 
-let currentObj = 'saturn';
-let t = 0;
-
-// ── OBJECT DEFINITIONS ─────────────────────────────────────────────
-const OBJ_INFO = {
-  saturn: {
-    titleR: '// REFRAKTOR — SATURNUS',
-    titleL: '// REFLEKTOR — SATURNUS',
-    traitsR: [
-      ['Kontras','<span class="stars">★★★★☆</span>'],
-      ['Aberasi Kromatik','<span class="badge bad">tinggi</span>'],
-      ['Ketajaman','<span class="badge good">baik</span>'],
-      ['Planet','<span class="badge good">ideal</span>'],
-    ],
-    traitsL: [
-      ['Kontras','<span class="stars">★★★☆☆</span>'],
-      ['Aberasi Kromatik','<span class="badge good">nihil</span>'],
-      ['Ketajaman','<span class="badge mid">sedikit soft</span>'],
-      ['Deep Sky','<span class="badge good">ideal</span>'],
-    ],
-    factR: 'Saturnus tampak tajam di refraktor, tapi perhatikan lingkaran warna ungu/merah di tepi cincin — efek chromatic aberration dari lensa.',
-    factL: 'Di reflektor tidak ada aberasi kromatik, tapi ada diffraction spike (garis silang) di sumber cahaya terang. Kontras planet sedikit lebih rendah.'
-  },
-  moon: {
-    titleR: '// REFRAKTOR — BULAN',
-    titleL: '// REFLEKTOR — BULAN',
-    traitsR: [
-      ['Resolusi','<span class="stars">★★★★★</span>'],
-      ['Aberasi Kromatik','<span class="badge bad">terlihat</span>'],
-      ['Tepi Kawah','<span class="badge good">sangat tajam</span>'],
-      ['Bulan','<span class="badge good">terbaik</span>'],
-    ],
-    traitsL: [
-      ['Resolusi','<span class="stars">★★★★☆</span>'],
-      ['Aberasi Kromatik','<span class="badge good">nihil</span>'],
-      ['Kontras','<span class="badge mid">baik</span>'],
-      ['Detail','<span class="badge good">bagus</span>'],
-    ],
-    factR: 'Refraktor sangat bagus untuk Bulan — detail kawah terlihat sangat tajam. Tapi pada tepi Bulan muncul fringes warna biru/kuning dari chromatic aberration.',
-    factL: 'Reflektor menampilkan Bulan dengan warna natural tanpa fringe, tapi kontras detail halus sedikit lebih rendah dibanding refraktor berkualitas tinggi.'
-  },
-  nebula: {
-    titleR: '// REFRAKTOR — NEBULA',
-    titleL: '// REFLEKTOR — NEBULA',
-    traitsR: [
-      ['Cahaya Terkumpul','<span class="stars">★★☆☆☆</span>'],
-      ['Aperture','<span class="badge bad">terbatas</span>'],
-      ['Warna','<span class="badge mid">sedikit salah</span>'],
-      ['Deep Sky','<span class="badge bad">kurang ideal</span>'],
-    ],
-    traitsL: [
-      ['Cahaya Terkumpul','<span class="stars">★★★★★</span>'],
-      ['Aperture','<span class="badge good">besar & murah</span>'],
-      ['Warna','<span class="badge good">akurat</span>'],
-      ['Deep Sky','<span class="badge good">terbaik</span>'],
-    ],
-    factR: 'Refraktor dengan aperture kecil kurang baik untuk nebula — struktur gas redup sulit terlihat. Nebula butuh light-gathering power yang besar.',
-    factL: 'Reflektor dengan cermin besar mengumpulkan jauh lebih banyak cahaya — nebula yang hampir tak terlihat di refraktor kecil jadi bisa diamati dengan baik.'
-  },
-  double: {
-    titleR: '// REFRAKTOR — BINTANG GANDA',
-    titleL: '// REFLEKTOR — BINTANG GANDA',
-    traitsR: [
-      ['Resolusi','<span class="stars">★★★★★</span>'],
-      ['Pemisahan','<span class="badge good">sangat baik</span>'],
-      ['Aberasi','<span class="badge bad">fringe warna</span>'],
-      ['Bintang Ganda','<span class="badge good">ideal</span>'],
-    ],
-    traitsL: [
-      ['Resolusi','<span class="stars">★★★★☆</span>'],
-      ['Pemisahan','<span class="badge good">baik</span>'],
-      ['Diffraction Spike','<span class="badge mid">terlihat</span>'],
-      ['Bintang Ganda','<span class="badge good">baik</span>'],
-    ],
-    factR: 'Refraktor sangat unggul untuk bintang ganda — dua bintang yang berdekatan bisa dipisahkan dengan jelas. Ada fringe warna tipis tapi umumnya tidak mengganggu.',
-    factL: 'Reflektor juga baik untuk bintang ganda, tapi diffraction spike dari secondary mirror membuat bintang tampak punya "ekor silang" yang bisa mengacaukan pasangan sangat dekat.'
-  },
-  cluster: {
-    titleR: '// REFRAKTOR — GUGUS BINTANG',
-    titleL: '// REFLEKTOR — GUGUS BINTANG',
-    traitsR: [
-      ['Field of View','<span class="stars">★★★☆☆</span>'],
-      ['Ketajaman','<span class="badge good">tinggi</span>'],
-      ['Kontras','<span class="badge good">baik</span>'],
-      ['Gugus Terbuka','<span class="badge good">baik</span>'],
-    ],
-    traitsL: [
-      ['Field of View','<span class="stars">★★★★★</span>'],
-      ['Ketajaman','<span class="badge mid">cukup</span>'],
-      ['Bintang Redup','<span class="badge good">terlihat</span>'],
-      ['Gugus Bola','<span class="badge good">terbaik</span>'],
-    ],
-    factR: 'Refraktor bagus untuk gugus bintang terbuka — setiap bintang tampak sebagai titik tajam. Tapi aperture terbatas membuat bintang-bintang redup di gugus globular kurang terlihat.',
-    factL: 'Reflektor dengan aperture besar sangat baik untuk gugus bola (globular cluster) — ratusan bintang redup jadi terlihat, membentuk tampilan "bola bintang" yang menakjubkan.'
-  }
-};
-
-// ── DRAW FUNCTIONS ─────────────────────────────────────────────────
-
-function clearCanvas(ctx){
-  ctx.fillStyle = '#000'; ctx.fillRect(0,0,W,H);
-  // Clip to circle
-  ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,cx,0,Math.PI*2); ctx.clip();
+// ── HELPERS ───────────────────────────────────────────────
+function clearCtx(ctx){
+  ctx.save();
+  ctx.fillStyle='#000';
+  ctx.fillRect(0,0,SZ,SZ);
+  // circular clip
+  ctx.beginPath();
+  ctx.arc(CX,CY,CX-2,0,Math.PI*2);
+  ctx.clip();
 }
 
-function drawBgStars(ctx, count, twinkle){
+function bgStars(ctx, count, speed){
   for(let i=0;i<count;i++){
-    const bx = (Math.sin(i*73.137)*0.5+0.5)*W;
-    const by = (Math.sin(i*53.479)*0.5+0.5)*H;
-    const br = 0.6 + Math.sin(i*11.3 + t*twinkle)*0.4;
-    const bo = 0.3 + Math.sin(i*7.7 + t*twinkle*1.3)*0.25;
-    ctx.beginPath(); ctx.arc(bx,by,br,0,Math.PI*2);
-    ctx.fillStyle = `rgba(220,210,180,${bo})`; ctx.fill();
+    const bx=(Math.sin(i*73.137+1)*0.5+0.5)*SZ;
+    const by=(Math.sin(i*53.479+2)*0.5+0.5)*SZ;
+    const bo=0.25+Math.sin(i*7.7+tick*speed)*0.25;
+    ctx.beginPath(); ctx.arc(bx,by,0.7,0,Math.PI*2);
+    ctx.fillStyle='rgba(220,210,180,'+bo+')'; ctx.fill();
   }
 }
 
-// SATURN
-function drawSaturnRefrac(ctx){
-  clearCanvas(ctx);
-  drawBgStars(ctx,35,0.6);
+function spikeAt(ctx,sx,sy,len,alpha){
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+    var g=ctx.createLinearGradient(sx,sy,sx+d[0]*len,sy+d[1]*len);
+    g.addColorStop(0,'rgba(255,255,255,'+alpha+')');
+    g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx+d[0]*len,sy+d[1]*len);
+    ctx.strokeStyle=g; ctx.lineWidth=1; ctx.stroke();
+  });
+}
 
-  const px = cx, py = cy - 5;
-  const jitter = Math.sin(t*0.5)*0.3;
+// ── SATURN ────────────────────────────────────────────────
+function drawSaturn(ctx, isRefrac){
+  clearCtx(ctx);
+  bgStars(ctx,30,0.5);
+  var px=CX, py=CY-4;
+  var R=25; // planet radius
 
-  // chromatic aberration glow rings (refractor artifact)
-  const ca = 2.5;
-  // outer purple fringe
-  ctx.beginPath(); ctx.arc(px+ca,py-1,28,0,Math.PI*2);
-  ctx.strokeStyle='rgba(180,100,255,0.25)'; ctx.lineWidth=4; ctx.stroke();
-  // outer red fringe
-  ctx.beginPath(); ctx.arc(px-ca,py+1,29,0,Math.PI*2);
-  ctx.strokeStyle='rgba(255,80,80,0.18)'; ctx.lineWidth=3; ctx.stroke();
+  // -- RINGS behind planet (bottom arc of tilt)
+  ctx.save();
+  ctx.translate(px,py);
+  ctx.scale(1,0.30);
+  // bottom half rings (behind planet, drawn first)
+  [[38,48,'rgba(200,150,50,0.35)'],[50,62,'rgba(180,140,80,0.25)'],[65,75,'rgba(160,120,60,0.15)']].forEach(function(ring){
+    ctx.beginPath();
+    ctx.arc(0,0,ring[1],0,Math.PI);
+    ctx.arc(0,0,ring[0],Math.PI,0,true);
+    ctx.fillStyle=ring[2]; ctx.fill();
+  });
+  ctx.restore();
 
-  // planet body
-  const grad = ctx.createRadialGradient(px-8,py-8,2,px,py,28);
-  grad.addColorStop(0,'#f0d890'); grad.addColorStop(0.5,'#d4a843'); grad.addColorStop(1,'#7a5a1a');
-  ctx.beginPath(); ctx.arc(px,py,27,0,Math.PI*2); ctx.fillStyle=grad; ctx.fill();
+  // -- PLANET BODY
+  if(isRefrac){
+    // CA glow around planet
+    ctx.beginPath(); ctx.arc(px,py,R+4,0,Math.PI*2);
+    ctx.strokeStyle='rgba(160,80,255,0.35)'; ctx.lineWidth=4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(px,py,R+2,0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,60,60,0.2)'; ctx.lineWidth=3; ctx.stroke();
+  }
+  var pg=ctx.createRadialGradient(px-8,py-8,2,px,py,R);
+  pg.addColorStop(0,'#f5e090');
+  pg.addColorStop(0.5,'#d4a030');
+  pg.addColorStop(1,'#7a4810');
+  ctx.beginPath(); ctx.arc(px,py,R,0,Math.PI*2);
+  ctx.fillStyle=pg; ctx.fill();
 
-  // bands
-  [[-8,4],[0,4],[8,4]].forEach(([dy,h])=>{
-    ctx.beginPath(); ctx.ellipse(px,py+dy,26,h,0,0,Math.PI*2);
-    ctx.fillStyle='rgba(160,100,20,0.25)'; ctx.fill();
+  // planet bands
+  [-9,-2,5].forEach(function(dy){
+    ctx.beginPath(); ctx.ellipse(px,py+dy,R-1,3,0,0,Math.PI*2);
+    ctx.fillStyle='rgba(120,70,10,0.25)'; ctx.fill();
   });
 
-  // rings — refractor: slightly colored edges
-  ctx.save(); ctx.translate(px,py); ctx.scale(1,0.28);
-  for(let i=0;i<3;i++){
-    const ro = 38+i*12, ri = ro-10;
-    const rg = ctx.createRadialGradient(0,0,ri,0,0,ro);
-    if(i===0){ rg.addColorStop(0,'rgba(255,200,80,0.6)'); rg.addColorStop(1,'rgba(255,150,50,0.4)'); }
-    else if(i===1){ rg.addColorStop(0,'rgba(220,190,130,0.45)'); rg.addColorStop(1,'rgba(200,170,100,0.3)'); }
-    else { rg.addColorStop(0,'rgba(180,150,90,0.2)'); rg.addColorStop(1,'rgba(160,130,70,0.1)'); }
-    ctx.beginPath(); ctx.arc(0,0,ro,Math.PI,0); // only top half
-    ctx.arc(0,0,ri,0,Math.PI,true);
-    ctx.fillStyle=rg; ctx.fill();
-  }
-  // chromatic fringe on rings
-  ctx.beginPath(); ctx.arc(0,0,62,Math.PI+0.15,0-0.15);
-  ctx.strokeStyle='rgba(180,80,255,0.35)'; ctx.lineWidth=2.5; ctx.stroke();
-  ctx.beginPath(); ctx.arc(0,0,38,Math.PI+0.1,0-0.1,true);
-  ctx.strokeStyle='rgba(255,100,80,0.25)'; ctx.lineWidth=2; ctx.stroke();
-  ctx.restore();
-
-  // ring bottom half
-  ctx.save(); ctx.translate(px,py); ctx.scale(1,0.28);
-  for(let i=0;i<3;i++){
-    const ro=38+i*12, ri=ro-10;
-    ctx.beginPath(); ctx.arc(0,0,ro,0,Math.PI); ctx.arc(0,0,ri,Math.PI,0,true);
-    ctx.fillStyle=`rgba(${i===0?'220,170,60':'190,160,100'},${i===0?0.35:0.2})`; ctx.fill();
-  }
-  ctx.restore();
-
-  // atmosphere haze
-  ctx.beginPath(); ctx.arc(px,py,27,0,Math.PI*2);
-  ctx.strokeStyle='rgba(255,230,120,0.2)'; ctx.lineWidth=2; ctx.stroke();
-
-  ctx.restore();
-}
-
-function drawSaturnReflec(ctx){
-  clearCanvas(ctx);
-  drawBgStars(ctx,35,0.6);
-
-  const px=cx, py=cy-5;
-
-  // planet body (no CA, slightly softer)
-  const grad = ctx.createRadialGradient(px-8,py-8,2,px,py,28);
-  grad.addColorStop(0,'#eedc88'); grad.addColorStop(0.5,'#c99a3a'); grad.addColorStop(1,'#6a4a10');
-  ctx.beginPath(); ctx.arc(px,py,27,0,Math.PI*2); ctx.fillStyle=grad; ctx.fill();
-  // slight softness (reflektor artifact)
-  ctx.beginPath(); ctx.arc(px,py,27,0,Math.PI*2);
-  ctx.strokeStyle='rgba(200,160,60,0.15)'; ctx.lineWidth=5; ctx.stroke();
-
-  // bands
-  [[-8,4],[0,4],[8,4]].forEach(([dy,h])=>{
-    ctx.beginPath(); ctx.ellipse(px,py+dy,26,h,0,0,Math.PI*2);
-    ctx.fillStyle='rgba(140,90,10,0.22)'; ctx.fill();
+  // -- RINGS in front (top arc)
+  ctx.save();
+  ctx.translate(px,py);
+  ctx.scale(1,0.30);
+  // mask: clip to top half
+  ctx.beginPath(); ctx.rect(-100,-100,200,100);
+  ctx.clip();
+  [[38,48,'rgba(230,170,60,0.7)'],[50,62,'rgba(210,160,100,0.5)'],[65,75,'rgba(180,140,80,0.3)']].forEach(function(ring){
+    ctx.beginPath();
+    ctx.arc(0,0,ring[1],0,Math.PI*2);
+    ctx.arc(0,0,ring[0],0,Math.PI*2,true);
+    ctx.fillStyle=ring[2]; ctx.fill();
   });
-
-  // rings — reflektor: no CA, clean color
-  ctx.save(); ctx.translate(px,py); ctx.scale(1,0.28);
-  for(let i=0;i<3;i++){
-    const ro=38+i*12, ri=ro-10;
-    const rg=ctx.createRadialGradient(0,0,ri,0,0,ro);
-    if(i===0){ rg.addColorStop(0,'rgba(255,200,80,0.55)'); rg.addColorStop(1,'rgba(240,160,50,0.38)'); }
-    else if(i===1){ rg.addColorStop(0,'rgba(210,180,120,0.4)'); rg.addColorStop(1,'rgba(190,160,90,0.25)'); }
-    else { rg.addColorStop(0,'rgba(170,140,80,0.18)'); rg.addColorStop(1,'rgba(150,120,60,0.08)'); }
-    ctx.beginPath(); ctx.arc(0,0,ro,Math.PI,0); ctx.arc(0,0,ri,0,Math.PI,true);
-    ctx.fillStyle=rg; ctx.fill();
+  // CA fringe on ring edge (refractor)
+  if(isRefrac){
+    ctx.beginPath(); ctx.arc(0,0,75,Math.PI,0);
+    ctx.strokeStyle='rgba(180,60,255,0.4)'; ctx.lineWidth=3; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,38,0,Math.PI,true);
+    ctx.strokeStyle='rgba(255,80,60,0.3)'; ctx.lineWidth=2.5; ctx.stroke();
   }
   ctx.restore();
 
-  // diffraction spikes from secondary mirror (reflektor artifact)
-  const spike = (dx,dy) => {
-    const len=30, bright=0.18+Math.sin(t*1.2)*0.06;
-    const sg=ctx.createLinearGradient(px,py,px+dx*len,py+dy*len);
-    sg.addColorStop(0,`rgba(255,255,255,${bright})`); sg.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px+dx*len,py+dy*len);
-    ctx.strokeStyle=sg; ctx.lineWidth=1.5; ctx.stroke();
-  };
-  spike(1,0); spike(-1,0); spike(0,1); spike(0,-1);
+  // diffraction spike (reflector)
+  if(!isRefrac) spikeAt(ctx,px,py,35,0.25+Math.sin(tick)*0.05);
 
-  // ring bottom
-  ctx.save(); ctx.translate(px,py); ctx.scale(1,0.28);
-  for(let i=0;i<3;i++){
-    const ro=38+i*12, ri=ro-10;
-    ctx.beginPath(); ctx.arc(0,0,ro,0,Math.PI); ctx.arc(0,0,ri,Math.PI,0,true);
-    ctx.fillStyle=`rgba(${i===0?'210,160,50':'180,150,90'},${i===0?0.3:0.18})`; ctx.fill();
-  }
-  ctx.restore();
   ctx.restore();
 }
 
-// MOON
-function drawMoonRefrac(ctx){
-  clearCanvas(ctx); drawBgStars(ctx,10,0.3);
-  const r=110;
-  // CA glow
-  ctx.beginPath(); ctx.arc(cx,cy,r+3,0,Math.PI*2);
-  ctx.strokeStyle='rgba(80,120,255,0.3)'; ctx.lineWidth=6; ctx.stroke();
-  ctx.beginPath(); ctx.arc(cx,cy,r+2,0,Math.PI*2);
-  ctx.strokeStyle='rgba(255,220,50,0.25)'; ctx.lineWidth=4; ctx.stroke();
-
-  const grad=ctx.createRadialGradient(cx-30,cy-30,5,cx,cy,r);
-  grad.addColorStop(0,'#f0f0e0'); grad.addColorStop(0.6,'#bbb'); grad.addColorStop(1,'#888');
-  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle=grad; ctx.fill();
-
+// ── MOON ─────────────────────────────────────────────────
+function drawMoon(ctx, isRefrac){
+  clearCtx(ctx);
+  bgStars(ctx,8,0.2);
+  var R=105;
+  if(isRefrac){
+    ctx.beginPath(); ctx.arc(CX,CY,R+4,0,Math.PI*2);
+    ctx.strokeStyle='rgba(80,120,255,0.3)'; ctx.lineWidth=6; ctx.stroke();
+    ctx.beginPath(); ctx.arc(CX,CY,R+2,0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,210,50,0.25)'; ctx.lineWidth=4; ctx.stroke();
+  }
+  var mg=ctx.createRadialGradient(CX-28,CY-28,5,CX,CY,R);
+  mg.addColorStop(0,'#f0f0e0');
+  mg.addColorStop(0.6,'#bbb');
+  mg.addColorStop(1,'#888');
+  ctx.beginPath(); ctx.arc(CX,CY,R,0,Math.PI*2);
+  ctx.fillStyle=mg; ctx.fill();
   // craters
-  [[40,-30,15],[−40,20,20],[10,50,12],[60,10,8],[−20,−60,10],[−50,−10,6]].forEach(([dx,dy,cr])=>{
-    ctx.beginPath(); ctx.arc(cx+dx,cy+dy,cr,0,Math.PI*2);
+  [[40,-30,14],[−40,20,18],[10,50,11],[60,10,7],[−20,−58,10],[−50,−8,6]].forEach(function(c){
+    ctx.beginPath(); ctx.arc(CX+c[0],CY+c[1],c[2],0,Math.PI*2);
     ctx.fillStyle='rgba(0,0,0,0.18)'; ctx.fill();
-    ctx.beginPath(); ctx.arc(cx+dx-2,cy+dy-2,cr,0,Math.PI*2);
-    ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(CX+c[0]-2,CY+c[1]-2,c[2],0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=1; ctx.stroke();
   });
+  if(!isRefrac) spikeAt(ctx,CX,CY,130,0.08);
   ctx.restore();
 }
 
-function drawMoonReflec(ctx){
-  clearCanvas(ctx); drawBgStars(ctx,10,0.3);
-  const r=110;
-  const grad=ctx.createRadialGradient(cx-30,cy-30,5,cx,cy,r);
-  grad.addColorStop(0,'#ebebdb'); grad.addColorStop(0.6,'#b5b5b5'); grad.addColorStop(1,'#888');
-  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle=grad; ctx.fill();
-
-  [[40,-30,15],[-40,20,20],[10,50,12],[60,10,8],[-20,-60,10],[-50,-10,6]].forEach(([dx,dy,cr])=>{
-    ctx.beginPath(); ctx.arc(cx+dx,cy+dy,cr,0,Math.PI*2);
-    ctx.fillStyle='rgba(0,0,0,0.16)'; ctx.fill();
-  });
-
-  // diffraction spikes on bright limb
-  const spike=(dx,dy,len,op)=>{
-    const sg=ctx.createLinearGradient(cx,cy,cx+dx*len,cy+dy*len);
-    sg.addColorStop(0,`rgba(255,255,255,${op})`); sg.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+dx*len,cy+dy*len);
-    ctx.strokeStyle=sg; ctx.lineWidth=1; ctx.stroke();
-  };
-  [1,0,-1,0,0,1,0,-1].reduce((a,v,i,arr)=>{ if(i%2===0) spike(v,arr[i+1],130,0.12); return a; },0);
-  ctx.restore();
-}
-
-// NEBULA
+// ── NEBULA ────────────────────────────────────────────────
 function drawNebula(ctx, isRefrac){
-  clearCanvas(ctx); drawBgStars(ctx,60,0.8);
-
-  // nebula glow — bigger & brighter in reflector
-  const scale = isRefrac ? 0.5 : 1.0;
-  const alpha = isRefrac ? 0.25 : 0.55;
-
-  const blobs=[
-    {dx:0,dy:0,rx:70,ry:50,c:'rgba(80,150,255,A)',r:0},
-    {dx:20,dy:-20,rx:55,ry:40,c:'rgba(200,80,200,A)',r:0.3},
-    {dx:-25,dy:25,rx:50,ry:35,c:'rgba(80,220,160,A)',r:-0.2},
-    {dx:10,dy:15,rx:40,ry:30,c:'rgba(255,120,60,A)',r:0.15},
+  clearCtx(ctx);
+  bgStars(ctx,50,0.7);
+  var scale = isRefrac ? 0.45 : 1.0;
+  var alpha = isRefrac ? 0.22 : 0.55;
+  var blobs=[
+    {dx:0,dy:0,rx:65,ry:48,r:0,c:[80,150,255]},
+    {dx:18,dy:-18,rx:52,ry:38,r:0.3,c:[200,80,200]},
+    {dx:-22,dy:22,rx:48,ry:33,r:-0.2,c:[60,210,150]},
+    {dx:10,dy:12,rx:38,ry:28,r:0.1,c:[255,110,60]},
   ];
-
-  blobs.forEach(b=>{
+  blobs.forEach(function(b){
     ctx.save();
-    ctx.translate(cx+b.dx,cy+b.dy);
+    ctx.translate(CX+b.dx,CY+b.dy);
     ctx.rotate(b.r);
     ctx.scale(scale,scale);
-    const g=ctx.createRadialGradient(0,0,0,0,0,b.rx);
-    g.addColorStop(0,b.c.replace('A',String(alpha)));
-    g.addColorStop(0.5,b.c.replace('A',String(alpha*0.5)));
+    var g=ctx.createRadialGradient(0,0,0,0,0,b.rx);
+    g.addColorStop(0,'rgba('+b.c[0]+','+b.c[1]+','+b.c[2]+','+alpha+')');
+    g.addColorStop(0.6,'rgba('+b.c[0]+','+b.c[1]+','+b.c[2]+','+(alpha*0.4)+')');
     g.addColorStop(1,'rgba(0,0,0,0)');
     ctx.beginPath(); ctx.ellipse(0,0,b.rx,b.ry,0,0,Math.PI*2);
     ctx.fillStyle=g; ctx.fill();
     ctx.restore();
   });
-
-  // stars inside nebula
-  for(let i=0;i<(isRefrac?15:35);i++){
-    const sx=cx+(Math.sin(i*31.7)*0.6)*(isRefrac?80:120);
-    const sy=cy+(Math.sin(i*19.3)*0.6)*(isRefrac?80:120);
-    const sr=isRefrac?0.8:1.1;
-    const so=isRefrac?0.4:0.7;
-    ctx.beginPath(); ctx.arc(sx,sy,sr,0,Math.PI*2);
-    ctx.fillStyle=`rgba(255,255,255,${so})`; ctx.fill();
+  var nStars = isRefrac ? 15 : 40;
+  var nRange = isRefrac ? 75 : 115;
+  for(var i=0;i<nStars;i++){
+    var nx=CX+(Math.sin(i*31.7)*0.6)*nRange;
+    var ny=CY+(Math.sin(i*19.3)*0.6)*nRange;
+    ctx.beginPath(); ctx.arc(nx,ny,isRefrac?0.6:0.9,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,'+(isRefrac?0.35:0.7)+')'; ctx.fill();
   }
-
   if(isRefrac){
-    // show "dim" overlay for refractor limitation
-    ctx.fillStyle='rgba(0,0,0,0.35)';
-    ctx.beginPath(); ctx.arc(cx,cy,cx,0,Math.PI*2); ctx.fill();
-    // label
-    ctx.font='10px "Space Mono"'; ctx.fillStyle='rgba(255,120,120,0.6)';
-    ctx.textAlign='center'; ctx.fillText('cahaya terkumpul terbatas',cx,cy+105);
+    ctx.fillStyle='rgba(0,0,0,0.4)';
+    ctx.beginPath(); ctx.arc(CX,CY,CX-2,0,Math.PI*2); ctx.fill();
+    ctx.font='9px monospace'; ctx.fillStyle='rgba(255,120,120,0.7)';
+    ctx.textAlign='center'; ctx.fillText('aperture terbatas — cahaya sedikit',CX,CY+105);
   } else {
-    if(!isRefrac) drawDiffractionSpikes(ctx);
+    spikeAt(ctx,CX,CY,30,0.2);
   }
   ctx.restore();
 }
 
-function drawDiffractionSpikes(ctx){
-  [[1,0],[−1,0],[0,1],[0,−1]].forEach(([dx,dy])=>{
-    const sg=ctx.createLinearGradient(cx,cy,cx+dx*50,cy+dy*50);
-    sg.addColorStop(0,`rgba(255,255,255,0.15)`); sg.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+dx*50,cy+dy*50);
-    ctx.strokeStyle=sg; ctx.lineWidth=1.5; ctx.stroke();
-  });
-}
-
-// DOUBLE STAR
-function drawDoubleStar(ctx, isRefrac){
-  clearCanvas(ctx); drawBgStars(ctx,40,0.7);
-
-  const sep = isRefrac ? 22 : 20;
-  const stars_d = [
-    {x:cx-sep/2, y:cy, r:5, c:'#ffffff', c2:'#aad0ff'},
-    {x:cx+sep/2, y:cy+4, r:3.5, c:'#ffddaa', c2:'#ff9944'},
+// ── DOUBLE STAR ───────────────────────────────────────────
+function drawDouble(ctx, isRefrac){
+  clearCtx(ctx);
+  bgStars(ctx,35,0.6);
+  var sep=24;
+  var dstars=[
+    {x:CX-sep,y:CY,r:5,col:'#ffffff',gc:'rgba(180,210,255,0.6)'},
+    {x:CX+sep,y:CY+5,r:3.5,col:'#ffddaa',gc:'rgba(255,160,80,0.5)'}
   ];
-
-  stars_d.forEach(s=>{
-    // glow
-    const g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,18);
-    g.addColorStop(0,s.c); g.addColorStop(0.3,s.c2+'88'); g.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.beginPath(); ctx.arc(s.x,s.y,18,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
-
-    // CA fringe for refractor
+  dstars.forEach(function(s){
+    var g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,20);
+    g.addColorStop(0,s.gc); g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.beginPath(); ctx.arc(s.x,s.y,20,0,Math.PI*2);
+    ctx.fillStyle=g; ctx.fill();
     if(isRefrac){
-      ctx.beginPath(); ctx.arc(s.x,s.y,s.r+2,0,Math.PI*2);
-      ctx.strokeStyle='rgba(150,80,255,0.35)'; ctx.lineWidth=2.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r+2.5,0,Math.PI*2);
+      ctx.strokeStyle='rgba(140,70,255,0.4)'; ctx.lineWidth=2.5; ctx.stroke();
       ctx.beginPath(); ctx.arc(s.x,s.y,s.r+1,0,Math.PI*2);
-      ctx.strokeStyle='rgba(255,80,80,0.2)'; ctx.lineWidth=2; ctx.stroke();
+      ctx.strokeStyle='rgba(255,70,70,0.25)'; ctx.lineWidth=2; ctx.stroke();
     }
-
-    // core
-    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle=s.c; ctx.fill();
-
-    // diffraction spikes for reflector
-    if(!isRefrac){
-      [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{
-        const sg=ctx.createLinearGradient(s.x,s.y,s.x+dx*40,s.y+dy*40);
-        sg.addColorStop(0,`rgba(255,255,255,0.5)`); sg.addColorStop(1,'rgba(255,255,255,0)');
-        ctx.beginPath(); ctx.moveTo(s.x,s.y); ctx.lineTo(s.x+dx*40,s.y+dy*40);
-        ctx.strokeStyle=sg; ctx.lineWidth=1; ctx.stroke();
-      });
-    }
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=s.col; ctx.fill();
+    if(!isRefrac) spikeAt(ctx,s.x,s.y,45,0.45+Math.sin(tick*0.8)*0.05);
   });
   ctx.restore();
 }
 
-// CLUSTER
+// ── CLUSTER ───────────────────────────────────────────────
 function drawCluster(ctx, isRefrac){
-  clearCanvas(ctx); drawBgStars(ctx,20,0.5);
-
-  // globular cluster look
-  const count = isRefrac ? 60 : 160;
-  const maxR = isRefrac ? 80 : 110;
-  const minBright = isRefrac ? 0.3 : 0.15;
-
-  for(let i=0;i<count;i++){
-    const angle = i*2.399963; // golden angle
-    const rr = Math.sqrt(i/count)*maxR * (0.8+Math.random()*0.4);
-    const sx = cx + Math.cos(angle)*rr;
-    const sy = cy + Math.sin(angle)*rr;
-    const sr = i<count*0.1 ? 1.5 : 0.7;
-    const so = minBright + (1-rr/maxR)*0.7 + Math.sin(i*7.3+t*0.4)*0.05;
+  clearCtx(ctx);
+  bgStars(ctx,15,0.4);
+  var count=isRefrac?65:170;
+  var maxR=isRefrac?80:112;
+  for(var i=0;i<count;i++){
+    var angle=i*2.3999632; // golden angle
+    var rr=Math.sqrt(i/count)*maxR*(0.85+((i*17)%10)*0.015);
+    var sx=CX+Math.cos(angle)*rr;
+    var sy=CY+Math.sin(angle)*rr;
+    var sr=i<count*0.08?1.5:0.7;
+    var so=(isRefrac?0.3:0.15)+(1-rr/maxR)*0.7+Math.sin(i*3.3+tick*0.3)*0.05;
     ctx.beginPath(); ctx.arc(sx,sy,sr,0,Math.PI*2);
-    ctx.fillStyle=`rgba(255,240,200,${Math.min(so,1)})`; ctx.fill();
+    ctx.fillStyle='rgba(255,240,200,'+Math.min(so,1)+')'; ctx.fill();
   }
-
-  // core glow
-  const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,isRefrac?30:50);
-  cg.addColorStop(0,`rgba(255,240,180,${isRefrac?0.25:0.45})`);
+  var cg=ctx.createRadialGradient(CX,CY,0,CX,CY,isRefrac?28:52);
+  cg.addColorStop(0,'rgba(255,240,180,'+(isRefrac?0.22:0.45)+')');
   cg.addColorStop(1,'rgba(255,220,100,0)');
-  ctx.beginPath(); ctx.arc(cx,cy,isRefrac?30:50,0,Math.PI*2); ctx.fillStyle=cg; ctx.fill();
-
+  ctx.beginPath(); ctx.arc(CX,CY,isRefrac?28:52,0,Math.PI*2);
+  ctx.fillStyle=cg; ctx.fill();
   if(isRefrac){
-    ctx.font='10px "Space Mono"'; ctx.fillStyle='rgba(255,120,120,0.55)';
-    ctx.textAlign='center'; ctx.fillText('bintang redup kurang terlihat',cx,cy+115);
+    ctx.font='9px monospace'; ctx.fillStyle='rgba(255,120,120,0.65)';
+    ctx.textAlign='center'; ctx.fillText('bintang redup kurang terlihat',CX,CY+112);
   }
   ctx.restore();
 }
 
-// ── MAIN RENDER LOOP ───────────────────────────────────────────────
+// ── RENDER LOOP ───────────────────────────────────────────
 function render(){
-  t += 0.03;
-  switch(currentObj){
-    case 'saturn':
-      drawSaturnRefrac(ctxR);
-      drawSaturnReflec(ctxL);
-      break;
-    case 'moon':
-      drawMoonRefrac(ctxR);
-      drawMoonReflec(ctxL);
-      break;
-    case 'nebula':
-      drawNebula(ctxR,true);
-      drawNebula(ctxL,false);
-      break;
-    case 'double':
-      drawDoubleStar(ctxR,true);
-      drawDoubleStar(ctxL,false);
-      break;
-    case 'cluster':
-      drawCluster(ctxR,true);
-      drawCluster(ctxL,false);
-      break;
-  }
+  tick+=0.035;
+  if(curObj==='saturn'){ drawSaturn(ctxR,true); drawSaturn(ctxL,false); }
+  else if(curObj==='moon'){ drawMoon(ctxR,true); drawMoon(ctxL,false); }
+  else if(curObj==='nebula'){ drawNebula(ctxR,true); drawNebula(ctxL,false); }
+  else if(curObj==='double'){ drawDouble(ctxR,true); drawDouble(ctxL,false); }
+  else if(curObj==='cluster'){ drawCluster(ctxR,true); drawCluster(ctxL,false); }
   requestAnimationFrame(render);
 }
-render();
 
-// ── OBJECT SWITCHER ────────────────────────────────────────────────
-function buildTraits(traits){
-  return traits.map(([label,val])=>`
-    <div class="trait"><span class="trait-label">${label}</span>${val}</div>
-  `).join('');
+// ── INFO CARDS ────────────────────────────────────────────
+var INFO = {
+  saturn:{
+    tR:'// REFRAKTOR — SATURNUS',tL:'// REFLEKTOR — SATURNUS',
+    trR:[['Kontras','<span class="stars">★★★★☆</span>'],['Aberasi Kromatik','<span class="badge bad">ada</span>'],['Ketajaman','<span class="badge good">tajam</span>'],['Planet','<span class="badge good">ideal</span>']],
+    trL:[['Kontras','<span class="stars">★★★☆☆</span>'],['Aberasi Kromatik','<span class="badge good">nihil</span>'],['Diffraction Spike','<span class="badge mid">ada</span>'],['Deep Sky','<span class="badge good">ideal</span>']],
+    fR:'Saturnus tajam di refraktor, tapi ada lingkaran warna ungu/merah di tepi cincin — efek chromatic aberration dari lensa.',
+    fL:'Tidak ada CA di reflektor, tapi ada garis silang (diffraction spike) dari penyangga secondary mirror. Kontras planet sedikit lebih rendah.'
+  },
+  moon:{
+    tR:'// REFRAKTOR — BULAN',tL:'// REFLEKTOR — BULAN',
+    trR:[['Resolusi','<span class="stars">★★★★★</span>'],['CA di tepi','<span class="badge bad">ada</span>'],['Detail kawah','<span class="badge good">sangat tajam</span>'],['Bulan','<span class="badge good">terbaik</span>']],
+    trL:[['Resolusi','<span class="stars">★★★★☆</span>'],['CA','<span class="badge good">nihil</span>'],['Kontras','<span class="badge mid">baik</span>'],['Detail','<span class="badge good">bagus</span>']],
+    fR:'Detail kawah sangat tajam. Tapi pada tepi Bulan muncul fringes biru/kuning dari chromatic aberration.',
+    fL:'Warna natural tanpa fringe. Diffraction spike di area terang tapi tidak mengganggu pengamatan kawah.'
+  },
+  nebula:{
+    tR:'// REFRAKTOR — NEBULA',tL:'// REFLEKTOR — NEBULA',
+    trR:[['Cahaya terkumpul','<span class="stars">★★☆☆☆</span>'],['Aperture','<span class="badge bad">terbatas</span>'],['Warna','<span class="badge mid">sedikit salah</span>'],['Deep Sky','<span class="badge bad">kurang ideal</span>']],
+    trL:[['Cahaya terkumpul','<span class="stars">★★★★★</span>'],['Aperture','<span class="badge good">besar & murah</span>'],['Warna','<span class="badge good">akurat</span>'],['Deep Sky','<span class="badge good">terbaik</span>']],
+    fR:'Aperture kecil = sedikit cahaya masuk. Nebula yang redup jadi hampir tidak terlihat di refraktor kecil.',
+    fL:'Cermin besar mengumpulkan jauh lebih banyak cahaya — struktur nebula yang tidak terlihat di refraktor jadi jelas.'
+  },
+  double:{
+    tR:'// REFRAKTOR — BINTANG GANDA',tL:'// REFLEKTOR — BINTANG GANDA',
+    trR:[['Resolusi','<span class="stars">★★★★★</span>'],['Pemisahan','<span class="badge good">sangat baik</span>'],['CA fringe','<span class="badge mid">tipis</span>'],['Bintang ganda','<span class="badge good">ideal</span>']],
+    trL:[['Resolusi','<span class="stars">★★★★☆</span>'],['Pemisahan','<span class="badge good">baik</span>'],['Diffraction spike','<span class="badge mid">ada</span>'],['Bintang ganda','<span class="badge good">baik</span>']],
+    fR:'Refraktor sangat unggul untuk bintang ganda — dua bintang berdekatan bisa dipisahkan dengan jelas.',
+    fL:'Baik untuk bintang ganda, tapi diffraction spike dari secondary mirror bisa mengacaukan pasangan yang sangat dekat.'
+  },
+  cluster:{
+    tR:'// REFRAKTOR — GUGUS BINTANG',tL:'// REFLEKTOR — GUGUS BINTANG',
+    trR:[['Ketajaman','<span class="stars">★★★★☆</span>'],['Bintang redup','<span class="badge bad">kurang terlihat</span>'],['Gugus terbuka','<span class="badge good">baik</span>'],['Gugus bola','<span class="badge mid">terbatas</span>']],
+    trL:[['Ketajaman','<span class="stars">★★★☆☆</span>'],['Bintang redup','<span class="badge good">sangat baik</span>'],['Gugus terbuka','<span class="badge good">baik</span>'],['Gugus bola','<span class="badge good">terbaik</span>']],
+    fR:'Bintang-bintang terang gugus terlihat tajam, tapi bintang redup di gugus globular sulit muncul karena aperture terbatas.',
+    fL:'Aperture besar sangat baik untuk gugus bola — ratusan bintang redup jadi terlihat sebagai "bola bintang" yang menakjubkan.'
+  }
+};
+
+function buildCard(id, side){
+  var info=INFO[curObj];
+  var isR=(side==='R');
+  var traits=(isR?info.trR:info.trL).map(function(t){return'<div class="trait"><span class="trait-label">'+t[0]+'</span>'+t[1]+'</div>';}).join('');
+  document.getElementById('info'+side).innerHTML=
+    '<h3 class="'+(isR?'ref':'refl')+'">'+(isR?info.tR:info.tL)+'</h3>'+
+    traits+
+    '<div class="divider-h"></div>'+
+    '<div class="fun-fact">'+(isR?info.fR:info.fL)+'</div>';
 }
+function updateCards(){ buildCard('R','R'); buildCard('L','L'); }
 
-document.querySelectorAll('.obj-btn').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    document.querySelectorAll('.obj-btn').forEach(b=>b.classList.remove('active'));
+// ── BUTTONS ───────────────────────────────────────────────
+document.querySelectorAll('.obj-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.obj-btn').forEach(function(b){b.classList.remove('active');});
     btn.classList.add('active');
-    currentObj = btn.dataset.obj;
-    const info = OBJ_INFO[currentObj];
-
-    document.getElementById('infoRefrac').innerHTML = `
-      <h3 class="ref">${info.titleR}</h3>
-      ${buildTraits(info.traitsR)}
-      <div class="divider-h"></div>
-      <div class="fun-fact">${info.factR}</div>
-    `;
-    document.getElementById('infoReflec').innerHTML = `
-      <h3 class="refl">${info.titleL}</h3>
-      ${buildTraits(info.traitsL)}
-      <div class="divider-h"></div>
-      <div class="fun-fact">${info.factL}</div>
-    `;
+    curObj=btn.getAttribute('data-obj');
+    updateCards();
   });
 });
+
+// INIT
+updateCards();
+render();
 </script>
 </body>
 </html>
