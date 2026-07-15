@@ -5,477 +5,561 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Refraktor vs Reflektor</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap');
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{background:#07071a;color:#e8d5a3;font-family:'Space Grotesk',sans-serif;min-height:100vh;overflow-x:hidden}
-#starfield{position:fixed;inset:0;pointer-events:none;z-index:0}
-.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 1.5rem 4rem}
-header{text-align:center;padding:3rem 0 2rem}
-.eyebrow{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.25em;color:#4ade80;text-transform:uppercase;margin-bottom:.8rem}
-h1{font-size:clamp(1.6rem,4vw,2.8rem);font-weight:700;line-height:1.15;background:linear-gradient(135deg,#fff 30%,#c4a0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.subtitle{color:#8888bb;font-size:.95rem;margin-top:.75rem;line-height:1.6}
-.obj-selector{display:flex;justify-content:center;gap:.6rem;margin:2rem 0 2.5rem;flex-wrap:wrap}
-.obj-btn{font-family:'Space Mono',monospace;font-size:.75rem;padding:.45rem 1.1rem;border-radius:2rem;border:1px solid #2a2a5a;background:#12122a;color:#8888bb;cursor:pointer;transition:all .25s;letter-spacing:.08em}
-.obj-btn:hover{border-color:#c4a0ff;color:#e8d5a3}
-.obj-btn.active{background:#c4a0ff;border-color:#c4a0ff;color:#0a0818;font-weight:700}
-.arena{display:grid;grid-template-columns:1fr 60px 1fr;gap:0;align-items:start}
-.eyepiece-wrap{display:flex;flex-direction:column;align-items:center;gap:1.2rem}
-.scope-label{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;padding:.3rem .9rem;border-radius:1rem;border:1px solid}
-.scope-label.ref{border-color:#7ec8e3;color:#7ec8e3}
-.scope-label.refl{border-color:#c4a0ff;color:#c4a0ff}
-.eyepiece{position:relative;width:260px;height:260px;border-radius:50%;border:3px solid #2a2a5a;box-shadow:0 0 0 8px #0c0c22,0 0 60px rgba(100,80,200,.2);background:#000;overflow:hidden}
-.eyepiece canvas{position:absolute;top:0;left:0;width:260px;height:260px}
-.vs-col{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:5rem;gap:.5rem}
-.vs-line{width:1px;height:80px;background:linear-gradient(to bottom,transparent,#2a2a5a,transparent)}
-.vs-badge{font-family:'Space Mono',monospace;font-size:.65rem;font-weight:700;letter-spacing:.1em;color:#8888bb;border:1px solid #2a2a5a;border-radius:.3rem;padding:.2rem .45rem}
-.info-card{margin-top:1.5rem;background:#12122a;border:1px solid #2a2a5a;border-radius:.8rem;padding:1.1rem 1.3rem;width:260px}
-.info-card h3{font-size:.75rem;font-family:'Space Mono',monospace;letter-spacing:.1em;margin-bottom:.8rem}
-.info-card h3.ref{color:#7ec8e3}
-.info-card h3.refl{color:#c4a0ff}
-.trait{display:flex;justify-content:space-between;align-items:center;margin-bottom:.55rem;font-size:.78rem}
-.trait-label{color:#8888bb}
-.stars{color:#fbbf24;font-size:.7rem;letter-spacing:2px}
-.badge{font-size:.62rem;font-family:'Space Mono',monospace;padding:.15rem .45rem;border-radius:.25rem}
-.badge.good{background:rgba(74,222,128,.15);color:#4ade80}
-.badge.bad{background:rgba(255,80,80,.12);color:#ff8080}
-.badge.mid{background:rgba(251,191,36,.12);color:#fbbf24}
-.divider-h{height:1px;background:#2a2a5a;margin:.7rem 0}
-.fun-fact{font-size:.72rem;color:#8888bb;line-height:1.5;margin-top:.5rem;font-style:italic}
-.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:3rem}
-.spec-card{background:#12122a;border:1px solid #2a2a5a;border-radius:.8rem;padding:1.2rem 1.4rem}
-.spec-card h2{font-size:.8rem;font-family:'Space Mono',monospace;letter-spacing:.12em;margin-bottom:1rem}
-.spec-card h2.ref{color:#7ec8e3}
-.spec-card h2.refl{color:#c4a0ff}
-.spec-row{display:flex;align-items:flex-start;gap:.7rem;margin-bottom:.7rem}
-.spec-icon{font-size:1rem;flex-shrink:0;margin-top:.05rem}
-.spec-text{font-size:.78rem;line-height:1.55}
-.spec-text strong{color:#e8d5a3;font-weight:600}
-.spec-text span{color:#8888bb}
-.verdict{margin-top:1.5rem;background:linear-gradient(135deg,#1a0e2e,#0e1a2a);border:1px solid #3a2a5a;border-radius:.8rem;padding:1.4rem 1.6rem}
-.verdict-title{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.18em;color:#4ade80;margin-bottom:.9rem}
-.verdict-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.verdict-col h4{font-size:.78rem;margin-bottom:.5rem}
-.verdict-col h4.ref{color:#7ec8e3}
-.verdict-col h4.refl{color:#c4a0ff}
-.verdict-col ul{list-style:none}
-.verdict-col li{font-size:.74rem;color:#8888bb;line-height:1.6;padding-left:1rem;position:relative}
-.verdict-col li::before{content:'→';position:absolute;left:0;color:#4ade80}
-@media(max-width:680px){
-  .arena{grid-template-columns:1fr;gap:2rem}
-  .vs-col{flex-direction:row;padding-top:0}
-  .vs-line{width:80px;height:1px}
-  .eyepiece{width:220px;height:220px}
-  .eyepiece canvas{width:220px;height:220px}
-  .info-card{width:220px}
-  .bottom-grid{grid-template-columns:1fr}
-  .verdict-grid{grid-template-columns:1fr}
-}
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07071a;color:#e8d5a3;font-family:'Space Grotesk',sans-serif;min-height:100vh}
+
+/* HEADER */
+header{text-align:center;padding:2.5rem 1rem 1.5rem}
+.eyebrow{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.25em;color:#4ade80;margin-bottom:.6rem}
+h1{font-size:clamp(1.5rem,4vw,2.5rem);font-weight:700;background:linear-gradient(135deg,#fff 30%,#c4a0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2}
+.sub{color:#8888bb;font-size:.9rem;margin-top:.5rem}
+
+/* BUTTONS */
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;padding:1.5rem 1rem}
+.btn{font-family:'Space Mono',monospace;font-size:.72rem;padding:.4rem 1rem;border-radius:2rem;border:1px solid #2a2a5a;background:#12122a;color:#8888bb;cursor:pointer;transition:all .2s;letter-spacing:.06em}
+.btn:hover{border-color:#c4a0ff;color:#e8d5a3}
+.btn.on{background:#c4a0ff;border-color:#c4a0ff;color:#0a0818;font-weight:700}
+
+/* ARENA */
+.arena{display:flex;align-items:flex-start;justify-content:center;gap:1rem;padding:0 1rem;flex-wrap:wrap}
+.side{display:flex;flex-direction:column;align-items:center;gap:.8rem}
+.lbl{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.18em;padding:.25rem .8rem;border-radius:1rem;border:1px solid}
+.lbl.r{border-color:#7ec8e3;color:#7ec8e3}
+.lbl.l{border-color:#c4a0ff;color:#c4a0ff}
+
+/* EYEPIECE */
+.eye{width:240px;height:240px;border-radius:50%;border:3px solid #2a2a5a;box-shadow:0 0 0 7px #0c0c22;background:#000;overflow:hidden;position:relative}
+.eye svg{width:100%;height:100%}
+
+/* VS */
+.vs{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;padding-top:4rem}
+.vs-ln{width:1px;height:60px;background:linear-gradient(to bottom,transparent,#2a2a5a,transparent)}
+.vs-tx{font-family:'Space Mono',monospace;font-size:.6rem;color:#8888bb;border:1px solid #2a2a5a;border-radius:.25rem;padding:.15rem .4rem}
+
+/* CARD */
+.card{width:240px;background:#12122a;border:1px solid #2a2a5a;border-radius:.7rem;padding:1rem}
+.card h3{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.1em;margin-bottom:.7rem}
+.card h3.r{color:#7ec8e3}.card h3.l{color:#c4a0ff}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.45rem;font-size:.75rem}
+.dim{color:#8888bb}
+.stars{color:#fbbf24;font-size:.65rem}
+.tag{font-family:'Space Mono',monospace;font-size:.58rem;padding:.12rem .4rem;border-radius:.2rem}
+.good{background:rgba(74,222,128,.15);color:#4ade80}
+.bad{background:rgba(255,80,80,.12);color:#ff8080}
+.mid{background:rgba(251,191,36,.12);color:#fbbf24}
+.hr{height:1px;background:#2a2a5a;margin:.6rem 0}
+.note{font-size:.7rem;color:#8888bb;line-height:1.5;font-style:italic}
+
+/* BOTTOM */
+.bottom{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;padding:2rem 1rem;max-width:700px;margin:0 auto}
+.sc{flex:1;min-width:260px;background:#12122a;border:1px solid #2a2a5a;border-radius:.7rem;padding:1.1rem}
+.sc h2{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.1em;margin-bottom:.8rem}
+.sc h2.r{color:#7ec8e3}.sc h2.l{color:#c4a0ff}
+.sr{display:flex;gap:.6rem;margin-bottom:.6rem;font-size:.76rem;line-height:1.5}
+.sr strong{color:#e8d5a3}
+.sr span{color:#8888bb}
+
+/* ANIMATIONS */
+@keyframes twinkle{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes spin-slow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(2px,-2px)}}
 </style>
 </head>
 <body>
-<canvas id="starfield"></canvas>
-<div class="wrap">
-  <header>
-    <div class="eyebrow">☆ Panduan Visual Teleskop ☆</div>
-    <h1>Refraktor vs Reflektor<br>— Apa yang Kamu Lihat?</h1>
-    <p class="subtitle">Simulasi eyepiece: bagaimana setiap jenis teleskop menampilkan objek langit secara berbeda.</p>
-  </header>
 
-  <div class="obj-selector">
-    <button class="obj-btn active" data-obj="saturn">♄ Saturnus</button>
-    <button class="obj-btn" data-obj="moon">☽ Bulan</button>
-    <button class="obj-btn" data-obj="nebula">✦ Nebula</button>
-    <button class="obj-btn" data-obj="double">◈ Bintang Ganda</button>
-    <button class="obj-btn" data-obj="cluster">⋆ Gugus Bintang</button>
+<header>
+  <div class="eyebrow">☆ PANDUAN VISUAL TELESKOP ☆</div>
+  <h1>Refraktor vs Reflektor<br>— Apa yang Kamu Lihat?</h1>
+  <p class="sub">Simulasi eyepiece: perbedaan visual nyata antara dua jenis teleskop.</p>
+</header>
+
+<div class="btns">
+  <button class="btn on" onclick="setObj('saturn')">♄ Saturnus</button>
+  <button class="btn" onclick="setObj('moon')">☽ Bulan</button>
+  <button class="btn" onclick="setObj('nebula')">✦ Nebula</button>
+  <button class="btn" onclick="setObj('double')">◈ Bintang Ganda</button>
+  <button class="btn" onclick="setObj('cluster')">⋆ Gugus Bintang</button>
+</div>
+
+<div class="arena">
+  <div class="side">
+    <div class="lbl r">◉ REFRAKTOR</div>
+    <div class="eye" id="eyeR"></div>
+    <div class="card" id="cardR"></div>
   </div>
-
-  <div class="arena">
-    <div class="eyepiece-wrap">
-      <div class="scope-label ref">◉ REFRAKTOR</div>
-      <div class="eyepiece"><canvas id="cvR" width="260" height="260"></canvas></div>
-      <div class="info-card" id="infoR"></div>
-    </div>
-    <div class="vs-col">
-      <div class="vs-line"></div>
-      <div class="vs-badge">VS</div>
-      <div class="vs-line"></div>
-    </div>
-    <div class="eyepiece-wrap">
-      <div class="scope-label refl">◎ REFLEKTOR</div>
-      <div class="eyepiece"><canvas id="cvL" width="260" height="260"></canvas></div>
-      <div class="info-card" id="infoL"></div>
-    </div>
+  <div class="vs">
+    <div class="vs-ln"></div>
+    <div class="vs-tx">VS</div>
+    <div class="vs-ln"></div>
   </div>
-
-  <div class="bottom-grid">
-    <div class="spec-card">
-      <h2 class="ref">// TELESKOP REFRAKTOR</h2>
-      <div class="spec-row"><div class="spec-icon">🔭</div><div class="spec-text"><strong>Prinsip kerja</strong><span>: Lensa objektif membiaskan cahaya ke titik fokus.</span></div></div>
-      <div class="spec-row"><div class="spec-icon">🪐</div><div class="spec-text"><strong>Terbaik untuk</strong><span>: Planet, Bulan, bintang ganda — objek kontras tinggi.</span></div></div>
-      <div class="spec-row"><div class="spec-icon">🌈</div><div class="spec-text"><strong>Kelemahan</strong><span>: Chromatic aberration — panjang gelombang beda fokusnya beda, muncul lingkaran warna palsu di tepi objek.</span></div></div>
-      <div class="spec-row"><div class="spec-icon">💰</div><div class="spec-text"><strong>Harga</strong><span>: Mahal untuk aperture besar. Perawatan mudah, sistem tertutup.</span></div></div>
-    </div>
-    <div class="spec-card">
-      <h2 class="refl">// TELESKOP REFLEKTOR</h2>
-      <div class="spec-row"><div class="spec-icon">🪞</div><div class="spec-text"><strong>Prinsip kerja</strong><span>: Cermin parabolik memantulkan cahaya ke cermin sekunder lalu eyepiece.</span></div></div>
-      <div class="spec-row"><div class="spec-icon">🌌</div><div class="spec-text"><strong>Terbaik untuk</strong><span>: Nebula, galaksi, gugus bintang — deep sky objects yang redup.</span></div></div>
-      <div class="spec-row"><div class="spec-icon">✦</div><div class="spec-text"><strong>Kelemahan</strong><span>: Diffraction spike dari penyangga secondary mirror. Perlu kolimasi rutin.</span></div></div>
-      <div class="spec-row"><div class="spec-icon">💰</div><div class="spec-text"><strong>Harga</strong><span>: Murah untuk aperture besar = lebih banyak cahaya terkumpul.</span></div></div>
-    </div>
+  <div class="side">
+    <div class="lbl l">◎ REFLEKTOR</div>
+    <div class="eye" id="eyeL"></div>
+    <div class="card" id="cardL"></div>
   </div>
+</div>
 
-  <div class="verdict">
-    <div class="verdict-title">◈ KESIMPULAN CEPAT</div>
-    <div class="verdict-grid">
-      <div class="verdict-col">
-        <h4 class="ref">Pilih Refraktor jika…</h4>
-        <ul>
-          <li>Sering amati planet &amp; Bulan</li>
-          <li>Mau gambar tajam &amp; kontras tinggi</li>
-          <li>Tidak mau repot kolimasi</li>
-          <li>Budget untuk aperture kecil–menengah</li>
-        </ul>
-      </div>
-      <div class="verdict-col">
-        <h4 class="refl">Pilih Reflektor jika…</h4>
-        <ul>
-          <li>Tertarik nebula, galaksi, deep sky</li>
-          <li>Butuh aperture besar harga terjangkau</li>
-          <li>Tidak masalah lakukan kolimasi</li>
-          <li>Mau light-gathering power maksimal</li>
-        </ul>
-      </div>
-    </div>
+<div class="bottom">
+  <div class="sc">
+    <h2 class="r">// REFRAKTOR</h2>
+    <div class="sr">🔭 <div><strong>Cara kerja:</strong> <span>Lensa membiaskan cahaya ke titik fokus.</span></div></div>
+    <div class="sr">🪐 <div><strong>Terbaik:</strong> <span>Planet, Bulan, bintang ganda.</span></div></div>
+    <div class="sr">🌈 <div><strong>Kelemahan:</strong> <span>Chromatic aberration — muncul lingkaran warna palsu di tepi objek terang.</span></div></div>
+    <div class="sr">💰 <div><strong>Harga:</strong> <span>Mahal untuk aperture besar. Mudah dirawat.</span></div></div>
+  </div>
+  <div class="sc">
+    <h2 class="l">// REFLEKTOR</h2>
+    <div class="sr">🪞 <div><strong>Cara kerja:</strong> <span>Cermin parabolik memantulkan cahaya ke eyepiece.</span></div></div>
+    <div class="sr">🌌 <div><strong>Terbaik:</strong> <span>Nebula, galaksi, gugus bintang (deep sky).</span></div></div>
+    <div class="sr">✦ <div><strong>Kelemahan:</strong> <span>Diffraction spike dari penyangga secondary mirror. Perlu kolimasi rutin.</span></div></div>
+    <div class="sr">💰 <div><strong>Harga:</strong> <span>Murah untuk aperture besar — lebih banyak cahaya terkumpul.</span></div></div>
   </div>
 </div>
 
 <script>
-// ── STARFIELD ──────────────────────────────────────────────
-const sfCanvas = document.getElementById('starfield');
-sfCanvas.width = window.innerWidth;
-sfCanvas.height = window.innerHeight;
-const sfCtx = sfCanvas.getContext('2d');
-const sfStars = [];
-for(let i=0;i<250;i++) sfStars.push({x:Math.random()*sfCanvas.width,y:Math.random()*sfCanvas.height,r:Math.random()*1.2+0.2,o:Math.random(),s:(Math.random()*.005+.001)*(Math.random()<.5?1:-1)});
-function animStars(){
-  sfCtx.clearRect(0,0,sfCanvas.width,sfCanvas.height);
-  sfStars.forEach(s=>{s.o+=s.s;if(s.o>1||s.o<0)s.s*=-1;sfCtx.beginPath();sfCtx.arc(s.x,s.y,s.r,0,Math.PI*2);sfCtx.fillStyle='rgba(220,210,180,'+s.o+')';sfCtx.fill();});
-  requestAnimationFrame(animStars);
+var cur = 'saturn';
+
+// --- SVG SCENES ---
+var scenes = {
+
+saturn: {
+  R: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+    <rect width="240" height="240" fill="#000"/>
+    <!-- bg stars -->
+    <circle cx="30" cy="25" r="0.7" fill="white" opacity="0.6" style="animation:twinkle 2.1s infinite"/>
+    <circle cx="80" cy="15" r="0.5" fill="white" opacity="0.4" style="animation:twinkle 1.7s infinite .3s"/>
+    <circle cx="190" cy="40" r="0.8" fill="white" opacity="0.5" style="animation:twinkle 2.5s infinite .8s"/>
+    <circle cx="210" cy="80" r="0.5" fill="white" opacity="0.3" style="animation:twinkle 1.9s infinite"/>
+    <circle cx="50" cy="180" r="0.6" fill="white" opacity="0.5" style="animation:twinkle 2.3s infinite .5s"/>
+    <circle cx="200" cy="190" r="0.7" fill="white" opacity="0.4" style="animation:twinkle 1.8s infinite .2s"/>
+    <circle cx="140" cy="210" r="0.5" fill="white" opacity="0.3" style="animation:twinkle 2.6s infinite .9s"/>
+    <circle cx="15" cy="120" r="0.6" fill="white" opacity="0.4" style="animation:twinkle 2s infinite .4s"/>
+    <!-- CA glow (refractor artifact) -->
+    <circle cx="120" cy="115" r="50" fill="none" stroke="rgba(160,60,255,0.3)" stroke-width="5"/>
+    <circle cx="120" cy="115" r="48" fill="none" stroke="rgba(255,60,60,0.2)" stroke-width="3"/>
+    <!-- ring back bottom -->
+    <ellipse cx="120" cy="130" rx="85" ry="18" fill="none" stroke="rgba(200,150,60,0.35)" stroke-width="12" stroke-dasharray="267 0" transform="rotate(0 120 130)" clip-path="url(#clip-bottom-r)"/>
+    <defs>
+      <clipPath id="clip-bottom-r"><rect x="0" y="120" width="240" height="120"/></clipPath>
+      <clipPath id="clip-top-r"><rect x="0" y="0" width="240" height="120"/></clipPath>
+      <radialGradient id="pg-r" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#f5e090"/>
+        <stop offset="50%" stop-color="#d4a030"/>
+        <stop offset="100%" stop-color="#7a4810"/>
+      </radialGradient>
+    </defs>
+    <!-- ring back -->
+    <ellipse cx="120" cy="122" rx="78" ry="15" fill="rgba(180,130,40,0.25)" clip-path="url(#clip-bottom-r)"/>
+    <!-- planet -->
+    <circle cx="120" cy="115" r="42" fill="url(#pg-r)"/>
+    <!-- bands -->
+    <ellipse cx="120" cy="106" rx="41" ry="4" fill="rgba(120,70,10,0.25)"/>
+    <ellipse cx="120" cy="115" rx="41" ry="4" fill="rgba(100,60,8,0.2)"/>
+    <ellipse cx="120" cy="124" rx="41" ry="4" fill="rgba(130,75,12,0.2)"/>
+    <!-- ring front top -->
+    <ellipse cx="120" cy="108" rx="85" ry="18" fill="none" stroke="rgba(230,170,60,0.75)" stroke-width="13" clip-path="url(#clip-top-r)"/>
+    <ellipse cx="120" cy="108" rx="68" ry="14" fill="none" stroke="rgba(210,155,80,0.55)" stroke-width="11" clip-path="url(#clip-top-r)"/>
+    <ellipse cx="120" cy="108" rx="52" ry="11" fill="none" stroke="rgba(190,140,60,0.35)" stroke-width="8" clip-path="url(#clip-top-r)"/>
+    <!-- CA fringe on ring -->
+    <ellipse cx="120" cy="108" rx="86" ry="18" fill="none" stroke="rgba(180,60,255,0.45)" stroke-width="2.5" clip-path="url(#clip-top-r)"/>
+    <ellipse cx="120" cy="108" rx="51" ry="11" fill="none" stroke="rgba(255,70,60,0.35)" stroke-width="2" clip-path="url(#clip-top-r)"/>
+    <!-- vignette -->
+    <radialGradient id="vig" cx="50%" cy="50%" r="50%">
+      <stop offset="60%" stop-color="transparent"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0.85)"/>
+    </radialGradient>
+    <circle cx="120" cy="120" r="120" fill="url(#vig)"/>
+  </svg>`,
+
+  L: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+    <rect width="240" height="240" fill="#000"/>
+    <circle cx="30" cy="25" r="0.7" fill="white" opacity="0.6" style="animation:twinkle 2.1s infinite"/>
+    <circle cx="80" cy="15" r="0.5" fill="white" opacity="0.4" style="animation:twinkle 1.7s infinite .3s"/>
+    <circle cx="190" cy="40" r="0.8" fill="white" opacity="0.5" style="animation:twinkle 2.5s infinite .8s"/>
+    <circle cx="210" cy="80" r="0.5" fill="white" opacity="0.3" style="animation:twinkle 1.9s infinite"/>
+    <circle cx="50" cy="180" r="0.6" fill="white" opacity="0.5" style="animation:twinkle 2.3s infinite .5s"/>
+    <circle cx="200" cy="190" r="0.7" fill="white" opacity="0.4" style="animation:twinkle 1.8s infinite .2s"/>
+    <defs>
+      <clipPath id="clip-bottom-l"><rect x="0" y="120" width="240" height="120"/></clipPath>
+      <clipPath id="clip-top-l"><rect x="0" y="0" width="240" height="120"/></clipPath>
+      <radialGradient id="pg-l" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#eedc88"/>
+        <stop offset="50%" stop-color="#c99a30"/>
+        <stop offset="100%" stop-color="#6a4810"/>
+      </radialGradient>
+      <radialGradient id="vig2" cx="50%" cy="50%" r="50%">
+        <stop offset="60%" stop-color="transparent"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0.85)"/>
+      </radialGradient>
+    </defs>
+    <!-- ring back -->
+    <ellipse cx="120" cy="122" rx="78" ry="15" fill="rgba(170,120,35,0.25)" clip-path="url(#clip-bottom-l)"/>
+    <!-- planet (slightly softer, no CA) -->
+    <circle cx="120" cy="115" r="42" fill="url(#pg-l)"/>
+    <circle cx="120" cy="115" r="42" fill="none" stroke="rgba(200,155,55,0.12)" stroke-width="6"/>
+    <!-- bands -->
+    <ellipse cx="120" cy="106" rx="41" ry="4" fill="rgba(110,65,8,0.22)"/>
+    <ellipse cx="120" cy="115" rx="41" ry="4" fill="rgba(95,58,6,0.18)"/>
+    <ellipse cx="120" cy="124" rx="41" ry="4" fill="rgba(120,70,10,0.18)"/>
+    <!-- ring front clean (no CA) -->
+    <ellipse cx="120" cy="108" rx="85" ry="18" fill="none" stroke="rgba(220,165,55,0.72)" stroke-width="13" clip-path="url(#clip-top-l)"/>
+    <ellipse cx="120" cy="108" rx="68" ry="14" fill="none" stroke="rgba(200,150,75,0.52)" stroke-width="11" clip-path="url(#clip-top-l)"/>
+    <ellipse cx="120" cy="108" rx="52" ry="11" fill="none" stroke="rgba(182,135,58,0.32)" stroke-width="8" clip-path="url(#clip-top-l)"/>
+    <!-- diffraction spikes (reflector artifact) -->
+    <line x1="120" y1="115" x2="180" y2="115" stroke="white" stroke-width="1" opacity="0.25" style="animation:pulse 2s infinite"/>
+    <line x1="120" y1="115" x2="60" y2="115" stroke="white" stroke-width="1" opacity="0.25" style="animation:pulse 2s infinite"/>
+    <line x1="120" y1="115" x2="120" y2="55" stroke="white" stroke-width="1" opacity="0.25" style="animation:pulse 2s infinite"/>
+    <line x1="120" y1="115" x2="120" y2="175" stroke="white" stroke-width="1" opacity="0.25" style="animation:pulse 2s infinite"/>
+    <!-- vignette -->
+    <circle cx="120" cy="120" r="120" fill="url(#vig2)"/>
+  </svg>`,
+
+  cardR: {h:'// REFRAKTOR — SATURNUS',cls:'r',rows:[['Kontras','<span class="stars">★★★★☆</span>'],['Aberasi Kromatik','<span class="tag bad">ada</span>'],['Ketajaman','<span class="tag good">tajam</span>'],['Planet','<span class="tag good">ideal</span>']],note:'Saturnus tajam, tapi perhatikan lingkaran warna ungu/merah di tepi cincin — efek chromatic aberration dari lensa objektif.'},
+  cardL: {h:'// REFLEKTOR — SATURNUS',cls:'l',rows:[['Kontras','<span class="stars">★★★☆☆</span>'],['Aberasi Kromatik','<span class="tag good">nihil</span>'],['Diffraction Spike','<span class="tag mid">ada</span>'],['Planet','<span class="tag mid">cukup baik</span>']],note:'Tidak ada CA — warna cincin natural. Tapi ada garis silang tipis (diffraction spike) dari penyangga cermin sekunder.'}
+},
+
+moon: {
+  R: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+    <rect width="240" height="240" fill="#000"/>
+    <defs>
+      <radialGradient id="mg-r" cx="38%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#f2f2e0"/>
+        <stop offset="60%" stop-color="#bbb"/>
+        <stop offset="100%" stop-color="#888"/>
+      </radialGradient>
+      <radialGradient id="vig3" cx="50%" cy="50%" r="50%">
+        <stop offset="55%" stop-color="transparent"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0.9)"/>
+      </radialGradient>
+    </defs>
+    <!-- CA fringes around moon -->
+    <circle cx="120" cy="118" r="107" fill="none" stroke="rgba(80,120,255,0.28)" stroke-width="6"/>
+    <circle cx="120" cy="118" r="104" fill="none" stroke="rgba(255,210,50,0.22)" stroke-width="4"/>
+    <!-- moon body -->
+    <circle cx="120" cy="118" r="100" fill="url(#mg-r)"/>
+    <!-- craters -->
+    <circle cx="155" cy="88" r="14" fill="rgba(0,0,0,0.18)"/>
+    <circle cx="80" cy="135" r="18" fill="rgba(0,0,0,0.15)"/>
+    <circle cx="130" cy="155" r="11" fill="rgba(0,0,0,0.18)"/>
+    <circle cx="175" cy="120" r="7" fill="rgba(0,0,0,0.14)"/>
+    <circle cx="70" cy="75" r="10" fill="rgba(0,0,0,0.16)"/>
+    <circle cx="95" cy="165" r="7" fill="rgba(0,0,0,0.13)"/>
+    <circle cx="148" cy="60" r="6" fill="rgba(0,0,0,0.15)"/>
+    <!-- crater highlights -->
+    <circle cx="153" cy="86" r="14" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+    <circle cx="78" cy="133" r="18" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+    <!-- vignette -->
+    <circle cx="120" cy="120" r="120" fill="url(#vig3)"/>
+  </svg>`,
+
+  L: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+    <rect width="240" height="240" fill="#000"/>
+    <defs>
+      <radialGradient id="mg-l" cx="38%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#eeeedd"/>
+        <stop offset="60%" stop-color="#b5b5b5"/>
+        <stop offset="100%" stop-color="#888"/>
+      </radialGradient>
+      <radialGradient id="vig4" cx="50%" cy="50%" r="50%">
+        <stop offset="55%" stop-color="transparent"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0.9)"/>
+      </radialGradient>
+    </defs>
+    <circle cx="120" cy="118" r="100" fill="url(#mg-l)"/>
+    <circle cx="155" cy="88" r="14" fill="rgba(0,0,0,0.16)"/>
+    <circle cx="80" cy="135" r="18" fill="rgba(0,0,0,0.13)"/>
+    <circle cx="130" cy="155" r="11" fill="rgba(0,0,0,0.16)"/>
+    <circle cx="175" cy="120" r="7" fill="rgba(0,0,0,0.12)"/>
+    <circle cx="70" cy="75" r="10" fill="rgba(0,0,0,0.14)"/>
+    <circle cx="95" cy="165" r="7" fill="rgba(0,0,0,0.11)"/>
+    <!-- diffraction spikes (subtle, from bright limb) -->
+    <line x1="120" y1="18" x2="120" y2="0" stroke="white" stroke-width="1" opacity="0.15" style="animation:pulse 2.5s infinite"/>
+    <line x1="222" y1="120" x2="240" y2="120" stroke="white" stroke-width="1" opacity="0.15" style="animation:pulse 2.5s infinite"/>
+    <circle cx="120" cy="120" r="120" fill="url(#vig4)"/>
+  </svg>`,
+
+  cardR: {h:'// REFRAKTOR — BULAN',cls:'r',rows:[['Resolusi','<span class="stars">★★★★★</span>'],['CA di tepi','<span class="tag bad">terlihat</span>'],['Detail kawah','<span class="tag good">sangat tajam</span>'],['Bulan','<span class="tag good">terbaik</span>']],note:'Kawah terlihat sangat tajam dan kontras tinggi. Tapi perhatikan fringe biru/kuning di tepi bulan — efek chromatic aberration.'},
+  cardL: {h:'// REFLEKTOR — BULAN',cls:'l',rows:[['Resolusi','<span class="stars">★★★★☆</span>'],['CA','<span class="tag good">nihil</span>'],['Kontras','<span class="tag mid">sedikit lebih rendah</span>'],['Detail','<span class="tag good">bagus</span>']],note:'Warna natural tanpa fringe warna. Kontras sedikit lebih rendah tapi detail kawah masih sangat baik terlihat.'}
+},
+
+nebula: {
+  R: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+    <rect width="240" height="240" fill="#000"/>
+    <!-- few bg stars -->
+    <circle cx="30" cy="25" r="0.7" fill="white" opacity="0.5" style="animation:twinkle 2.1s infinite"/>
+    <circle cx="190" cy="40" r="0.6" fill="white" opacity="0.4" style="animation:twinkle 2.5s infinite .8s"/>
+    <circle cx="50" cy="180" r="0.5" fill="white" opacity="0.4" style="animation:twinkle 2.3s infinite .5s"/>
+    <circle cx="200" cy="190" r="0.6" fill="white" opacity="0.35" style="animation:twinkle 1.8s infinite .2s"/>
+    <circle cx="15" cy="120" r="0.5" fill="white" opacity="0.3" style="animation:twinkle 2s infinite"/>
+    <defs>
+      <radialGradient id="nb1r" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="rgba(80,150,255,0.2)"/>
+        <stop offset="100%" stop-color="rgba(80,150,255,0)"/>
+      </radialGradient>
+      <radialGradient id="vig5" cx="50%" cy="50%" r="50%">
+        <stop offset="60%" stop-color="transparent"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0.85)"/>
+      </radialGradient>
+    </defs>
+    <!-- dim nebula - refractor aperture limited -->
+    <ellipse cx="115" cy="118" rx="45" ry="32" fill="rgba(80,140,255,0.15)"/>
+    <ellipse cx="128" cy="108" rx="35" ry="25" fill="rgba(190,70,190,0.12)"/>
+    <ellipse cx="105" cy="128" rx="30" ry="22" fill="rgba(50,200,140,0.1)"/>
+    <!-- very few stars visible -->
+    <circle cx="118" cy="115" r="1.2" fill="white" opacity="0.5"/>
+    <circle cx="108" cy="122" r="0.9" fill="white" opacity="0.4"/>
+    <circle cx="130" cy="110" r="0.8" fill="rgba(200,220,255,0.5)"/>
+    <circle cx="122" cy="130" r="0.7" fill="white" opacity="0.35"/>
+    <circle cx="105" cy="108" r="0.8" fill="white" opacity="0.3"/>
+    <!-- dim label -->
+    <text x="120" y="175" text-anchor="middle" font-family="monospace" font-size="9" fill="rgba(255,120,120,0.7)">aperture kecil — cahaya sedikit</text>
+    <!-- dark overlay to simulate less light gathering -->
+    <circle cx="120" cy="120" r="120" fill="rgba(0,0,0,0.45)"/>
+    <circle cx="120" cy="120" r="120" fill="url(#vig5)"/>
+  </svg>`,
+
+  L: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+    <rect width="240" height="240" fill="#000"/>
+    <circle cx="30" cy="25" r="0.7" fill="white" opacity="0.5" style="animation:twinkle 2.1s infinite"/>
+    <circle cx="190" cy="40" r="0.6" fill="white" opacity="0.4" style="animation:twinkle 2.5s infinite .8s"/>
+    <circle cx="50" cy="180" r="0.5" fill="white" opacity="0.4" style="animation:twinkle 2.3s infinite .5s"/>
+    <circle cx="200" cy="190" r="0.6" fill="white" opacity="0.35" style="animation:twinkle 1.8s infinite .2s"/>
+    <circle cx="210" cy="150" r="0.5" fill="white" opacity="0.3" style="animation:twinkle 2s infinite"/>
+    <circle cx="25" cy="70" r="0.6" fill="white" opacity="0.4" style="animation:twinkle 1.9s infinite .6s"/>
+    <defs>
+      <radialGradient id="vig6" cx="50%" cy="50%" r="50%">
+        <stop offset="60%" stop-color="transparent"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0.85)"/>
+      </radialGradient>
+    </defs>
+    <!-- bright nebula - reflector large aperture -->
+    <ellipse cx="115" cy="118" rx="70" ry="52" fill="rgba(80,140,255,0.4)" style="animation:pulse 3s infinite"/>
+    <ellipse cx="128" cy="105" rx="55" ry="42" fill="rgba(200,70,200,0.32)" style="animation:pulse 4s infinite .5s"/>
+    <ellipse cx="105" cy="130" rx="50" ry="38" fill="rgba(50,210,150,0.28)" style="animation:pulse 3.5s infinite 1s"/>
+    <ellipse cx="125" cy="120" rx="38" ry="28" fill="rgba(255,110,60,0.22)" style="animation:pulse 2.8s infinite .3s"/>
+    <!-- more stars visible -->
+    <circle cx="118" cy="115" r="1.4" fill="white" opacity="0.8"/>
+    <circle cx="108" cy="122" r="1.1" fill="white" opacity="0.7"/>
+    <circle cx="130" cy="110" r="1" fill="rgba(200,220,255,0.75)"/>
+    <circle cx="122" cy="130" r="0.9" fill="white" opacity="0.65"/>
+    <circle cx="105" cy="108" r="1" fill="white" opacity="0.6"/>
+    <circle cx="135" cy="128" r="0.8" fill="rgba(220,200,255,0.65)"/>
+    <circle cx="100" cy="130" r="0.8" fill="white" opacity="0.55"/>
+    <circle cx="112" cy="98" r="0.9" fill="white" opacity="0.6"/>
+    <circle cx="140" cy="115" r="0.7" fill="rgba(200,230,255,0.6)"/>
+    <circle cx="95" cy="115" r="0.7" fill="white" opacity="0.5"/>
+    <!-- diffraction spikes center -->
+    <line x1="120" y1="118" x2="155" y2="118" stroke="white" stroke-width="1" opacity="0.2" style="animation:pulse 2s infinite"/>
+    <line x1="120" y1="118" x2="85" y2="118" stroke="white" stroke-width="1" opacity="0.2" style="animation:pulse 2s infinite"/>
+    <line x1="120" y1="118" x2="120" y2="83" stroke="white" stroke-width="1" opacity="0.2" style="animation:pulse 2s infinite"/>
+    <line x1="120" y1="118" x2="120" y2="153" stroke="white" stroke-width="1" opacity="0.2" style="animation:pulse 2s infinite"/>
+    <circle cx="120" cy="120" r="120" fill="url(#vig6)"/>
+  </svg>`,
+
+  cardR: {h:'// REFRAKTOR — NEBULA',cls:'r',rows:[['Cahaya terkumpul','<span class="stars">★★☆☆☆</span>'],['Aperture','<span class="tag bad">terbatas</span>'],['Struktur gas','<span class="tag bad">sulit terlihat</span>'],['Deep sky','<span class="tag bad">kurang ideal</span>']],note:'Aperture kecil = sedikit cahaya masuk. Struktur nebula yang redup hampir tidak terlihat. Untuk deep sky, refraktor kecil sangat terbatas.'},
+  cardL: {h:'// REFLEKTOR — NEBULA',cls:'l',rows:[['Cahaya terkumpul','<span class="stars">★★★★★</span>'],['Aperture','<span class="tag good">besar & murah</span>'],['Struktur gas','<span class="tag good">jelas terlihat</span>'],['Deep sky','<span class="tag good">terbaik</span>']],note:'Cermin besar mengumpulkan jauh lebih banyak cahaya. Nebula yang hampir tak terlihat di refraktor kecil jadi tampak jelas dengan struktur dan warnanya.'}
+},
+
+double: {
+  R: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+    <rect width="240" height="240" fill="#000"/>
+    <circle cx="40" cy="30" r="0.7" fill="white" opacity="0.5" style="animation:twinkle 2.1s infinite"/>
+    <circle cx="190" cy="50" r="0.6" fill="white" opacity="0.4" style="animation:twinkle 2.5s infinite .8s"/>
+    <circle cx="60" cy="190" r="0.6" fill="white" opacity="0.4" style="animation:twinkle 2.3s infinite .5s"/>
+    <circle cx="200" cy="180" r="0.7" fill="white" opacity="0.35" style="animation:twinkle 1.8s infinite .2s"/>
+    <circle cx="20" cy="130" r="0.5" fill="white" opacity="0.3" style="animation:twinkle 2s infinite"/>
+    <circle cx="220" cy="100" r="0.5" fill="white" opacity="0.3" style="animation:twinkle 1.9s infinite .7s"/>
+    <defs>
+      <radialGradient id="dg1r" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="rgba(180,210,255,0.7)"/>
+        <stop offset="100%" stop-color="rgba(180,210,255,0)"/>
+      </radialGradient>
+      <radialGradient id="dg2r" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="rgba(255,160,80,0.65)"/>
+        <stop offset="100%" stop-color="rgba(255,160,80,0)"/>
+      </radialGradient>
+      <radialGradient id="vig7" cx="50%" cy="50%" r="50%">
+        <stop offset="60%" stop-color="transparent"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0.85)"/>
+      </radialGradient>
+    </defs>
+    <!-- star 1 glow -->
+    <circle cx="95" cy="118" r="22" fill="url(#dg1r)"/>
+    <!-- CA fringe star 1 -->
+    <circle cx="95" cy="118" r="8" fill="none" stroke="rgba(140,60,255,0.45)" stroke-width="3"/>
+    <circle cx="95" cy="118" r="6.5" fill="none" stroke="rgba(255,60,60,0.3)" stroke-width="2"/>
+    <!-- star 1 core -->
+    <circle cx="95" cy="118" r="5" fill="white"/>
+    <!-- star 2 glow -->
+    <circle cx="148" cy="125" r="16" fill="url(#dg2r)"/>
+    <!-- CA fringe star 2 -->
+    <circle cx="148" cy="125" r="6" fill="none" stroke="rgba(140,60,255,0.4)" stroke-width="2.5"/>
+    <circle cx="148" cy="125" r="4.5" fill="none" stroke="rgba(255,60,60,0.25)" stroke-width="2"/>
+    <!-- star 2 core -->
+    <circle cx="148" cy="125" r="3.5" fill="#ffddaa"/>
+    <circle cx="120" cy="120" r="120" fill="url(#vig7)"/>
+  </svg>`,
+
+  L: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+    <rect width="240" height="240" fill="#000"/>
+    <circle cx="40" cy="30" r="0.7" fill="white" opacity="0.5" style="animation:twinkle 2.1s infinite"/>
+    <circle cx="190" cy="50" r="0.6" fill="white" opacity="0.4" style="animation:twinkle 2.5s infinite .8s"/>
+    <circle cx="60" cy="190" r="0.6" fill="white" opacity="0.4" style="animation:twinkle 2.3s infinite .5s"/>
+    <circle cx="200" cy="180" r="0.7" fill="white" opacity="0.35" style="animation:twinkle 1.8s infinite .2s"/>
+    <defs>
+      <radialGradient id="dg1l" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="rgba(180,210,255,0.65)"/>
+        <stop offset="100%" stop-color="rgba(180,210,255,0)"/>
+      </radialGradient>
+      <radialGradient id="dg2l" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="rgba(255,160,80,0.6)"/>
+        <stop offset="100%" stop-color="rgba(255,160,80,0)"/>
+      </radialGradient>
+      <radialGradient id="vig8" cx="50%" cy="50%" r="50%">
+        <stop offset="60%" stop-color="transparent"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0.85)"/>
+      </radialGradient>
+    </defs>
+    <!-- star 1 glow -->
+    <circle cx="95" cy="118" r="22" fill="url(#dg1l)"/>
+    <!-- star 1 core (no CA) -->
+    <circle cx="95" cy="118" r="5" fill="white"/>
+    <!-- diffraction spikes star 1 -->
+    <line x1="95" y1="118" x2="140" y2="118" stroke="white" stroke-width="1" opacity="0.5" style="animation:pulse 2s infinite"/>
+    <line x1="95" y1="118" x2="50" y2="118" stroke="white" stroke-width="1" opacity="0.5" style="animation:pulse 2s infinite"/>
+    <line x1="95" y1="118" x2="95" y2="73" stroke="white" stroke-width="1" opacity="0.5" style="animation:pulse 2s infinite"/>
+    <line x1="95" y1="118" x2="95" y2="163" stroke="white" stroke-width="1" opacity="0.5" style="animation:pulse 2s infinite"/>
+    <!-- star 2 glow -->
+    <circle cx="148" cy="125" r="16" fill="url(#dg2l)"/>
+    <!-- star 2 core -->
+    <circle cx="148" cy="125" r="3.5" fill="#ffddaa"/>
+    <!-- diffraction spikes star 2 -->
+    <line x1="148" y1="125" x2="185" y2="125" stroke="rgba(255,210,160,0.8)" stroke-width="1" opacity="0.45" style="animation:pulse 2s infinite .3s"/>
+    <line x1="148" y1="125" x2="111" y2="125" stroke="rgba(255,210,160,0.8)" stroke-width="1" opacity="0.45" style="animation:pulse 2s infinite .3s"/>
+    <line x1="148" y1="125" x2="148" y2="88" stroke="rgba(255,210,160,0.8)" stroke-width="1" opacity="0.45" style="animation:pulse 2s infinite .3s"/>
+    <line x1="148" y1="125" x2="148" y2="162" stroke="rgba(255,210,160,0.8)" stroke-width="1" opacity="0.45" style="animation:pulse 2s infinite .3s"/>
+    <circle cx="120" cy="120" r="120" fill="url(#vig8)"/>
+  </svg>`,
+
+  cardR: {h:'// REFRAKTOR — BINTANG GANDA',cls:'r',rows:[['Resolusi','<span class="stars">★★★★★</span>'],['Pemisahan','<span class="tag good">sangat baik</span>'],['CA fringe','<span class="tag mid">tipis</span>'],['Bintang ganda','<span class="tag good">ideal</span>']],note:'Refraktor sangat unggul di sini — dua bintang berdekatan terpisah jelas. Ada fringe warna tipis tapi tidak mengganggu pemisahan.'},
+  cardL: {h:'// REFLEKTOR — BINTANG GANDA',cls:'l',rows:[['Resolusi','<span class="stars">★★★★☆</span>'],['Pemisahan','<span class="tag good">baik</span>'],['Diffraction spike','<span class="tag mid">ada</span>'],['Bintang ganda','<span class="tag good">baik</span>']],note:'Baik untuk bintang ganda, tapi diffraction spike dari secondary mirror bisa menyulitkan pemisahan pasangan yang sangat dekat.'}
+},
+
+cluster: {
+  R: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+    <rect width="240" height="240" fill="#000"/>
+    <defs>
+      <radialGradient id="cgr" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="rgba(255,240,180,0.25)"/>
+        <stop offset="100%" stop-color="rgba(255,220,100,0)"/>
+      </radialGradient>
+      <radialGradient id="vig9" cx="50%" cy="50%" r="50%">
+        <stop offset="60%" stop-color="transparent"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0.85)"/>
+      </radialGradient>
+    </defs>
+    <!-- background field stars (dim) -->
+    <circle cx="30" cy="40" r="0.6" fill="white" opacity="0.3" style="animation:twinkle 2.2s infinite"/>
+    <circle cx="200" cy="50" r="0.5" fill="white" opacity="0.3" style="animation:twinkle 2s infinite .4s"/>
+    <circle cx="40" cy="190" r="0.6" fill="white" opacity="0.3" style="animation:twinkle 2.4s infinite .8s"/>
+    <!-- core glow -->
+    <circle cx="120" cy="118" r="28" fill="url(#cgr)"/>
+    <!-- fewer stars (limited aperture) - bright ones only -->
+    <circle cx="120" cy="108" r="1.5" fill="white" opacity="0.9"/>
+    <circle cx="110" cy="115" r="1.3" fill="rgba(255,245,210,0.85)"/>
+    <circle cx="130" cy="112" r="1.2" fill="white" opacity="0.8"/>
+    <circle cx="115" cy="125" r="1.1" fill="rgba(255,240,200,0.75)"/>
+    <circle cx="128" cy="128" r="1" fill="white" opacity="0.7"/>
+    <circle cx="105" cy="120" r="1" fill="white" opacity="0.65)"/>
+    <circle cx="134" cy="120" r="0.9" fill="rgba(255,245,210,0.6)"/>
+    <circle cx="118" cy="133" r="0.9" fill="white" opacity="0.6"/>
+    <circle cx="122" cy="103" r="0.8" fill="white" opacity="0.55"/>
+    <circle cx="108" cy="130" r="0.8" fill="rgba(255,240,190,0.5)"/>
+    <circle cx="138" cy="130" r="0.8" fill="white" opacity="0.5"/>
+    <circle cx="100" cy="110" r="0.8" fill="white" opacity="0.45"/>
+    <circle cx="140" cy="108" r="0.7" fill="white" opacity="0.4"/>
+    <circle cx="125" cy="140" r="0.7" fill="white" opacity="0.35"/>
+    <circle cx="103" cy="128" r="0.7" fill="white" opacity="0.35"/>
+    <text x="120" y="178" text-anchor="middle" font-family="monospace" font-size="9" fill="rgba(255,120,120,0.65)">bintang redup kurang terlihat</text>
+    <circle cx="120" cy="120" r="120" fill="url(#vig9)"/>
+  </svg>`,
+
+  L: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+    <rect width="240" height="240" fill="#000"/>
+    <defs>
+      <radialGradient id="cgl" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="rgba(255,240,180,0.5)"/>
+        <stop offset="100%" stop-color="rgba(255,220,100,0)"/>
+      </radialGradient>
+      <radialGradient id="vig10" cx="50%" cy="50%" r="50%">
+        <stop offset="60%" stop-color="transparent"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0.85)"/>
+      </radialGradient>
+    </defs>
+    <!-- background field stars -->
+    <circle cx="30" cy="40" r="0.6" fill="white" opacity="0.4" style="animation:twinkle 2.2s infinite"/>
+    <circle cx="200" cy="50" r="0.5" fill="white" opacity="0.4" style="animation:twinkle 2s infinite .4s"/>
+    <circle cx="40" cy="190" r="0.6" fill="white" opacity="0.35" style="animation:twinkle 2.4s infinite .8s"/>
+    <circle cx="210" cy="170" r="0.5" fill="white" opacity="0.3" style="animation:twinkle 2.1s infinite .6s"/>
+    <!-- large core glow -->
+    <circle cx="120" cy="118" r="50" fill="url(#cgl)" style="animation:pulse 3s infinite"/>
+    <!-- MANY more stars visible (large aperture) -->
+    <circle cx="120" cy="108" r="1.5" fill="white" opacity="0.95"/>
+    <circle cx="110" cy="115" r="1.3" fill="rgba(255,245,210,0.9)"/>
+    <circle cx="130" cy="112" r="1.2" fill="white" opacity="0.85"/>
+    <circle cx="115" cy="125" r="1.1" fill="rgba(255,240,200,0.8)"/>
+    <circle cx="128" cy="128" r="1.1" fill="white" opacity="0.8)"/>
+    <circle cx="105" cy="120" r="1" fill="white" opacity="0.75"/>
+    <circle cx="134" cy="120" r="1" fill="rgba(255,245,210,0.7)"/>
+    <circle cx="118" cy="133" r="0.9" fill="white" opacity="0.7"/>
+    <circle cx="122" cy="103" r="0.9" fill="white" opacity="0.65"/>
+    <circle cx="108" cy="130" r="0.9" fill="rgba(255,240,190,0.65)"/>
+    <circle cx="138" cy="130" r="0.8" fill="white" opacity="0.65"/>
+    <circle cx="100" cy="110" r="0.8" fill="white" opacity="0.6"/>
+    <circle cx="140" cy="108" r="0.8" fill="white" opacity="0.6"/>
+    <circle cx="125" cy="140" r="0.8" fill="white" opacity="0.55"/>
+    <circle cx="103" cy="128" r="0.7" fill="white" opacity="0.55"/>
+    <!-- extra dim stars only visible in reflector -->
+    <circle cx="95" cy="118" r="0.7" fill="rgba(255,240,200,0.5)" style="animation:twinkle 2.5s infinite"/>
+    <circle cx="145" cy="115" r="0.6" fill="white" opacity="0.45" style="animation:twinkle 2.2s infinite .3s"/>
+    <circle cx="118" cy="95" r="0.7" fill="rgba(255,245,210,0.5)" style="animation:twinkle 2.8s infinite .6s"/>
+    <circle cx="118" cy="142" r="0.6" fill="white" opacity="0.45" style="animation:twinkle 2.1s infinite .9s"/>
+    <circle cx="98" cy="108" r="0.6" fill="white" opacity="0.4" style="animation:twinkle 2.4s infinite"/>
+    <circle cx="143" cy="128" r="0.6" fill="rgba(255,240,190,0.4)" style="animation:twinkle 2.6s infinite .4s"/>
+    <circle cx="112" cy="98" r="0.6" fill="white" opacity="0.4" style="animation:twinkle 2.3s infinite .7s"/>
+    <circle cx="130" cy="140" r="0.5" fill="white" opacity="0.38" style="animation:twinkle 2.7s infinite .2s"/>
+    <circle cx="92" cy="125" r="0.5" fill="white" opacity="0.35" style="animation:twinkle 2s infinite .8s"/>
+    <circle cx="148" cy="120" r="0.5" fill="white" opacity="0.35" style="animation:twinkle 2.5s infinite .5s"/>
+    <circle cx="120" cy="120" r="120" fill="url(#vig10)"/>
+  </svg>`,
+
+  cardR: {h:'// REFRAKTOR — GUGUS BINTANG',cls:'r',rows:[['Bintang terang','<span class="stars">★★★★☆</span>'],['Bintang redup','<span class="tag bad">sulit terlihat</span>'],['Gugus terbuka','<span class="tag good">baik</span>'],['Gugus bola','<span class="tag mid">terbatas</span>']],note:'Bintang-bintang terang gugus terlihat tajam. Tapi aperture kecil membuat ratusan bintang redup di gugus globular tidak muncul.'},
+  cardL: {h:'// REFLEKTOR — GUGUS BINTANG',cls:'l',rows:[['Bintang terang','<span class="stars">★★★★★</span>'],['Bintang redup','<span class="tag good">sangat baik</span>'],['Gugus terbuka','<span class="tag good">baik</span>'],['Gugus bola','<span class="tag good">terbaik</span>']],note:'Aperture besar sangat baik untuk gugus bola — ratusan bintang redup yang tidak terlihat di refraktor kecil jadi tampak membentuk "bola bintang".'}
 }
-animStars();
 
-// ── CANVAS SETUP ──────────────────────────────────────────
-const cvR = document.getElementById('cvR');
-const cvL = document.getElementById('cvL');
-const ctxR = cvR.getContext('2d');
-const ctxL = cvL.getContext('2d');
-const SZ = 260;
-const CX = SZ/2, CY = SZ/2;
-let tick = 0;
-let curObj = 'saturn';
+}; // end scenes
 
-// ── HELPERS ───────────────────────────────────────────────
-function clearCtx(ctx){
-  ctx.save();
-  ctx.fillStyle='#000';
-  ctx.fillRect(0,0,SZ,SZ);
-  // circular clip
-  ctx.beginPath();
-  ctx.arc(CX,CY,CX-2,0,Math.PI*2);
-  ctx.clip();
+function buildCard(info, side){
+  var cls = info.cls;
+  var rows = info.rows.map(function(r){ return '<div class="row"><span class="dim">'+r[0]+'</span>'+r[1]+'</div>'; }).join('');
+  return '<h3 class="'+cls+'">'+info.h+'</h3>'+rows+'<div class="hr"></div><div class="note">'+info.note+'</div>';
 }
 
-function bgStars(ctx, count, speed){
-  for(let i=0;i<count;i++){
-    const bx=(Math.sin(i*73.137+1)*0.5+0.5)*SZ;
-    const by=(Math.sin(i*53.479+2)*0.5+0.5)*SZ;
-    const bo=0.25+Math.sin(i*7.7+tick*speed)*0.25;
-    ctx.beginPath(); ctx.arc(bx,by,0.7,0,Math.PI*2);
-    ctx.fillStyle='rgba(220,210,180,'+bo+')'; ctx.fill();
-  }
-}
-
-function spikeAt(ctx,sx,sy,len,alpha){
-  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
-    var g=ctx.createLinearGradient(sx,sy,sx+d[0]*len,sy+d[1]*len);
-    g.addColorStop(0,'rgba(255,255,255,'+alpha+')');
-    g.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx+d[0]*len,sy+d[1]*len);
-    ctx.strokeStyle=g; ctx.lineWidth=1; ctx.stroke();
+function setObj(id){
+  cur = id;
+  document.querySelectorAll('.btn').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('onclick').indexOf("'"+id+"'") > -1);
   });
+  document.getElementById('eyeR').innerHTML = scenes[id].R;
+  document.getElementById('eyeL').innerHTML = scenes[id].L;
+  document.getElementById('cardR').innerHTML = buildCard(scenes[id].cardR, 'R');
+  document.getElementById('cardL').innerHTML = buildCard(scenes[id].cardL, 'L');
 }
 
-// ── SATURN ────────────────────────────────────────────────
-function drawSaturn(ctx, isRefrac){
-  clearCtx(ctx);
-  bgStars(ctx,30,0.5);
-  var px=CX, py=CY-4;
-  var R=25; // planet radius
-
-  // -- RINGS behind planet (bottom arc of tilt)
-  ctx.save();
-  ctx.translate(px,py);
-  ctx.scale(1,0.30);
-  // bottom half rings (behind planet, drawn first)
-  [[38,48,'rgba(200,150,50,0.35)'],[50,62,'rgba(180,140,80,0.25)'],[65,75,'rgba(160,120,60,0.15)']].forEach(function(ring){
-    ctx.beginPath();
-    ctx.arc(0,0,ring[1],0,Math.PI);
-    ctx.arc(0,0,ring[0],Math.PI,0,true);
-    ctx.fillStyle=ring[2]; ctx.fill();
-  });
-  ctx.restore();
-
-  // -- PLANET BODY
-  if(isRefrac){
-    // CA glow around planet
-    ctx.beginPath(); ctx.arc(px,py,R+4,0,Math.PI*2);
-    ctx.strokeStyle='rgba(160,80,255,0.35)'; ctx.lineWidth=4; ctx.stroke();
-    ctx.beginPath(); ctx.arc(px,py,R+2,0,Math.PI*2);
-    ctx.strokeStyle='rgba(255,60,60,0.2)'; ctx.lineWidth=3; ctx.stroke();
-  }
-  var pg=ctx.createRadialGradient(px-8,py-8,2,px,py,R);
-  pg.addColorStop(0,'#f5e090');
-  pg.addColorStop(0.5,'#d4a030');
-  pg.addColorStop(1,'#7a4810');
-  ctx.beginPath(); ctx.arc(px,py,R,0,Math.PI*2);
-  ctx.fillStyle=pg; ctx.fill();
-
-  // planet bands
-  [-9,-2,5].forEach(function(dy){
-    ctx.beginPath(); ctx.ellipse(px,py+dy,R-1,3,0,0,Math.PI*2);
-    ctx.fillStyle='rgba(120,70,10,0.25)'; ctx.fill();
-  });
-
-  // -- RINGS in front (top arc)
-  ctx.save();
-  ctx.translate(px,py);
-  ctx.scale(1,0.30);
-  // mask: clip to top half
-  ctx.beginPath(); ctx.rect(-100,-100,200,100);
-  ctx.clip();
-  [[38,48,'rgba(230,170,60,0.7)'],[50,62,'rgba(210,160,100,0.5)'],[65,75,'rgba(180,140,80,0.3)']].forEach(function(ring){
-    ctx.beginPath();
-    ctx.arc(0,0,ring[1],0,Math.PI*2);
-    ctx.arc(0,0,ring[0],0,Math.PI*2,true);
-    ctx.fillStyle=ring[2]; ctx.fill();
-  });
-  // CA fringe on ring edge (refractor)
-  if(isRefrac){
-    ctx.beginPath(); ctx.arc(0,0,75,Math.PI,0);
-    ctx.strokeStyle='rgba(180,60,255,0.4)'; ctx.lineWidth=3; ctx.stroke();
-    ctx.beginPath(); ctx.arc(0,0,38,0,Math.PI,true);
-    ctx.strokeStyle='rgba(255,80,60,0.3)'; ctx.lineWidth=2.5; ctx.stroke();
-  }
-  ctx.restore();
-
-  // diffraction spike (reflector)
-  if(!isRefrac) spikeAt(ctx,px,py,35,0.25+Math.sin(tick)*0.05);
-
-  ctx.restore();
-}
-
-// ── MOON ─────────────────────────────────────────────────
-function drawMoon(ctx, isRefrac){
-  clearCtx(ctx);
-  bgStars(ctx,8,0.2);
-  var R=105;
-  if(isRefrac){
-    ctx.beginPath(); ctx.arc(CX,CY,R+4,0,Math.PI*2);
-    ctx.strokeStyle='rgba(80,120,255,0.3)'; ctx.lineWidth=6; ctx.stroke();
-    ctx.beginPath(); ctx.arc(CX,CY,R+2,0,Math.PI*2);
-    ctx.strokeStyle='rgba(255,210,50,0.25)'; ctx.lineWidth=4; ctx.stroke();
-  }
-  var mg=ctx.createRadialGradient(CX-28,CY-28,5,CX,CY,R);
-  mg.addColorStop(0,'#f0f0e0');
-  mg.addColorStop(0.6,'#bbb');
-  mg.addColorStop(1,'#888');
-  ctx.beginPath(); ctx.arc(CX,CY,R,0,Math.PI*2);
-  ctx.fillStyle=mg; ctx.fill();
-  // craters
-  [[40,-30,14],[−40,20,18],[10,50,11],[60,10,7],[−20,−58,10],[−50,−8,6]].forEach(function(c){
-    ctx.beginPath(); ctx.arc(CX+c[0],CY+c[1],c[2],0,Math.PI*2);
-    ctx.fillStyle='rgba(0,0,0,0.18)'; ctx.fill();
-    ctx.beginPath(); ctx.arc(CX+c[0]-2,CY+c[1]-2,c[2],0,Math.PI*2);
-    ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=1; ctx.stroke();
-  });
-  if(!isRefrac) spikeAt(ctx,CX,CY,130,0.08);
-  ctx.restore();
-}
-
-// ── NEBULA ────────────────────────────────────────────────
-function drawNebula(ctx, isRefrac){
-  clearCtx(ctx);
-  bgStars(ctx,50,0.7);
-  var scale = isRefrac ? 0.45 : 1.0;
-  var alpha = isRefrac ? 0.22 : 0.55;
-  var blobs=[
-    {dx:0,dy:0,rx:65,ry:48,r:0,c:[80,150,255]},
-    {dx:18,dy:-18,rx:52,ry:38,r:0.3,c:[200,80,200]},
-    {dx:-22,dy:22,rx:48,ry:33,r:-0.2,c:[60,210,150]},
-    {dx:10,dy:12,rx:38,ry:28,r:0.1,c:[255,110,60]},
-  ];
-  blobs.forEach(function(b){
-    ctx.save();
-    ctx.translate(CX+b.dx,CY+b.dy);
-    ctx.rotate(b.r);
-    ctx.scale(scale,scale);
-    var g=ctx.createRadialGradient(0,0,0,0,0,b.rx);
-    g.addColorStop(0,'rgba('+b.c[0]+','+b.c[1]+','+b.c[2]+','+alpha+')');
-    g.addColorStop(0.6,'rgba('+b.c[0]+','+b.c[1]+','+b.c[2]+','+(alpha*0.4)+')');
-    g.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.beginPath(); ctx.ellipse(0,0,b.rx,b.ry,0,0,Math.PI*2);
-    ctx.fillStyle=g; ctx.fill();
-    ctx.restore();
-  });
-  var nStars = isRefrac ? 15 : 40;
-  var nRange = isRefrac ? 75 : 115;
-  for(var i=0;i<nStars;i++){
-    var nx=CX+(Math.sin(i*31.7)*0.6)*nRange;
-    var ny=CY+(Math.sin(i*19.3)*0.6)*nRange;
-    ctx.beginPath(); ctx.arc(nx,ny,isRefrac?0.6:0.9,0,Math.PI*2);
-    ctx.fillStyle='rgba(255,255,255,'+(isRefrac?0.35:0.7)+')'; ctx.fill();
-  }
-  if(isRefrac){
-    ctx.fillStyle='rgba(0,0,0,0.4)';
-    ctx.beginPath(); ctx.arc(CX,CY,CX-2,0,Math.PI*2); ctx.fill();
-    ctx.font='9px monospace'; ctx.fillStyle='rgba(255,120,120,0.7)';
-    ctx.textAlign='center'; ctx.fillText('aperture terbatas — cahaya sedikit',CX,CY+105);
-  } else {
-    spikeAt(ctx,CX,CY,30,0.2);
-  }
-  ctx.restore();
-}
-
-// ── DOUBLE STAR ───────────────────────────────────────────
-function drawDouble(ctx, isRefrac){
-  clearCtx(ctx);
-  bgStars(ctx,35,0.6);
-  var sep=24;
-  var dstars=[
-    {x:CX-sep,y:CY,r:5,col:'#ffffff',gc:'rgba(180,210,255,0.6)'},
-    {x:CX+sep,y:CY+5,r:3.5,col:'#ffddaa',gc:'rgba(255,160,80,0.5)'}
-  ];
-  dstars.forEach(function(s){
-    var g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,20);
-    g.addColorStop(0,s.gc); g.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.beginPath(); ctx.arc(s.x,s.y,20,0,Math.PI*2);
-    ctx.fillStyle=g; ctx.fill();
-    if(isRefrac){
-      ctx.beginPath(); ctx.arc(s.x,s.y,s.r+2.5,0,Math.PI*2);
-      ctx.strokeStyle='rgba(140,70,255,0.4)'; ctx.lineWidth=2.5; ctx.stroke();
-      ctx.beginPath(); ctx.arc(s.x,s.y,s.r+1,0,Math.PI*2);
-      ctx.strokeStyle='rgba(255,70,70,0.25)'; ctx.lineWidth=2; ctx.stroke();
-    }
-    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-    ctx.fillStyle=s.col; ctx.fill();
-    if(!isRefrac) spikeAt(ctx,s.x,s.y,45,0.45+Math.sin(tick*0.8)*0.05);
-  });
-  ctx.restore();
-}
-
-// ── CLUSTER ───────────────────────────────────────────────
-function drawCluster(ctx, isRefrac){
-  clearCtx(ctx);
-  bgStars(ctx,15,0.4);
-  var count=isRefrac?65:170;
-  var maxR=isRefrac?80:112;
-  for(var i=0;i<count;i++){
-    var angle=i*2.3999632; // golden angle
-    var rr=Math.sqrt(i/count)*maxR*(0.85+((i*17)%10)*0.015);
-    var sx=CX+Math.cos(angle)*rr;
-    var sy=CY+Math.sin(angle)*rr;
-    var sr=i<count*0.08?1.5:0.7;
-    var so=(isRefrac?0.3:0.15)+(1-rr/maxR)*0.7+Math.sin(i*3.3+tick*0.3)*0.05;
-    ctx.beginPath(); ctx.arc(sx,sy,sr,0,Math.PI*2);
-    ctx.fillStyle='rgba(255,240,200,'+Math.min(so,1)+')'; ctx.fill();
-  }
-  var cg=ctx.createRadialGradient(CX,CY,0,CX,CY,isRefrac?28:52);
-  cg.addColorStop(0,'rgba(255,240,180,'+(isRefrac?0.22:0.45)+')');
-  cg.addColorStop(1,'rgba(255,220,100,0)');
-  ctx.beginPath(); ctx.arc(CX,CY,isRefrac?28:52,0,Math.PI*2);
-  ctx.fillStyle=cg; ctx.fill();
-  if(isRefrac){
-    ctx.font='9px monospace'; ctx.fillStyle='rgba(255,120,120,0.65)';
-    ctx.textAlign='center'; ctx.fillText('bintang redup kurang terlihat',CX,CY+112);
-  }
-  ctx.restore();
-}
-
-// ── RENDER LOOP ───────────────────────────────────────────
-function render(){
-  tick+=0.035;
-  if(curObj==='saturn'){ drawSaturn(ctxR,true); drawSaturn(ctxL,false); }
-  else if(curObj==='moon'){ drawMoon(ctxR,true); drawMoon(ctxL,false); }
-  else if(curObj==='nebula'){ drawNebula(ctxR,true); drawNebula(ctxL,false); }
-  else if(curObj==='double'){ drawDouble(ctxR,true); drawDouble(ctxL,false); }
-  else if(curObj==='cluster'){ drawCluster(ctxR,true); drawCluster(ctxL,false); }
-  requestAnimationFrame(render);
-}
-
-// ── INFO CARDS ────────────────────────────────────────────
-var INFO = {
-  saturn:{
-    tR:'// REFRAKTOR — SATURNUS',tL:'// REFLEKTOR — SATURNUS',
-    trR:[['Kontras','<span class="stars">★★★★☆</span>'],['Aberasi Kromatik','<span class="badge bad">ada</span>'],['Ketajaman','<span class="badge good">tajam</span>'],['Planet','<span class="badge good">ideal</span>']],
-    trL:[['Kontras','<span class="stars">★★★☆☆</span>'],['Aberasi Kromatik','<span class="badge good">nihil</span>'],['Diffraction Spike','<span class="badge mid">ada</span>'],['Deep Sky','<span class="badge good">ideal</span>']],
-    fR:'Saturnus tajam di refraktor, tapi ada lingkaran warna ungu/merah di tepi cincin — efek chromatic aberration dari lensa.',
-    fL:'Tidak ada CA di reflektor, tapi ada garis silang (diffraction spike) dari penyangga secondary mirror. Kontras planet sedikit lebih rendah.'
-  },
-  moon:{
-    tR:'// REFRAKTOR — BULAN',tL:'// REFLEKTOR — BULAN',
-    trR:[['Resolusi','<span class="stars">★★★★★</span>'],['CA di tepi','<span class="badge bad">ada</span>'],['Detail kawah','<span class="badge good">sangat tajam</span>'],['Bulan','<span class="badge good">terbaik</span>']],
-    trL:[['Resolusi','<span class="stars">★★★★☆</span>'],['CA','<span class="badge good">nihil</span>'],['Kontras','<span class="badge mid">baik</span>'],['Detail','<span class="badge good">bagus</span>']],
-    fR:'Detail kawah sangat tajam. Tapi pada tepi Bulan muncul fringes biru/kuning dari chromatic aberration.',
-    fL:'Warna natural tanpa fringe. Diffraction spike di area terang tapi tidak mengganggu pengamatan kawah.'
-  },
-  nebula:{
-    tR:'// REFRAKTOR — NEBULA',tL:'// REFLEKTOR — NEBULA',
-    trR:[['Cahaya terkumpul','<span class="stars">★★☆☆☆</span>'],['Aperture','<span class="badge bad">terbatas</span>'],['Warna','<span class="badge mid">sedikit salah</span>'],['Deep Sky','<span class="badge bad">kurang ideal</span>']],
-    trL:[['Cahaya terkumpul','<span class="stars">★★★★★</span>'],['Aperture','<span class="badge good">besar & murah</span>'],['Warna','<span class="badge good">akurat</span>'],['Deep Sky','<span class="badge good">terbaik</span>']],
-    fR:'Aperture kecil = sedikit cahaya masuk. Nebula yang redup jadi hampir tidak terlihat di refraktor kecil.',
-    fL:'Cermin besar mengumpulkan jauh lebih banyak cahaya — struktur nebula yang tidak terlihat di refraktor jadi jelas.'
-  },
-  double:{
-    tR:'// REFRAKTOR — BINTANG GANDA',tL:'// REFLEKTOR — BINTANG GANDA',
-    trR:[['Resolusi','<span class="stars">★★★★★</span>'],['Pemisahan','<span class="badge good">sangat baik</span>'],['CA fringe','<span class="badge mid">tipis</span>'],['Bintang ganda','<span class="badge good">ideal</span>']],
-    trL:[['Resolusi','<span class="stars">★★★★☆</span>'],['Pemisahan','<span class="badge good">baik</span>'],['Diffraction spike','<span class="badge mid">ada</span>'],['Bintang ganda','<span class="badge good">baik</span>']],
-    fR:'Refraktor sangat unggul untuk bintang ganda — dua bintang berdekatan bisa dipisahkan dengan jelas.',
-    fL:'Baik untuk bintang ganda, tapi diffraction spike dari secondary mirror bisa mengacaukan pasangan yang sangat dekat.'
-  },
-  cluster:{
-    tR:'// REFRAKTOR — GUGUS BINTANG',tL:'// REFLEKTOR — GUGUS BINTANG',
-    trR:[['Ketajaman','<span class="stars">★★★★☆</span>'],['Bintang redup','<span class="badge bad">kurang terlihat</span>'],['Gugus terbuka','<span class="badge good">baik</span>'],['Gugus bola','<span class="badge mid">terbatas</span>']],
-    trL:[['Ketajaman','<span class="stars">★★★☆☆</span>'],['Bintang redup','<span class="badge good">sangat baik</span>'],['Gugus terbuka','<span class="badge good">baik</span>'],['Gugus bola','<span class="badge good">terbaik</span>']],
-    fR:'Bintang-bintang terang gugus terlihat tajam, tapi bintang redup di gugus globular sulit muncul karena aperture terbatas.',
-    fL:'Aperture besar sangat baik untuk gugus bola — ratusan bintang redup jadi terlihat sebagai "bola bintang" yang menakjubkan.'
-  }
-};
-
-function buildCard(id, side){
-  var info=INFO[curObj];
-  var isR=(side==='R');
-  var traits=(isR?info.trR:info.trL).map(function(t){return'<div class="trait"><span class="trait-label">'+t[0]+'</span>'+t[1]+'</div>';}).join('');
-  document.getElementById('info'+side).innerHTML=
-    '<h3 class="'+(isR?'ref':'refl')+'">'+(isR?info.tR:info.tL)+'</h3>'+
-    traits+
-    '<div class="divider-h"></div>'+
-    '<div class="fun-fact">'+(isR?info.fR:info.fL)+'</div>';
-}
-function updateCards(){ buildCard('R','R'); buildCard('L','L'); }
-
-// ── BUTTONS ───────────────────────────────────────────────
-document.querySelectorAll('.obj-btn').forEach(function(btn){
-  btn.addEventListener('click',function(){
-    document.querySelectorAll('.obj-btn').forEach(function(b){b.classList.remove('active');});
-    btn.classList.add('active');
-    curObj=btn.getAttribute('data-obj');
-    updateCards();
-  });
-});
-
-// INIT
-updateCards();
-render();
+// init
+setObj('saturn');
 </script>
 </body>
 </html>
